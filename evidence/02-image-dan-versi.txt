@@ -1,0 +1,39 @@
+BUKTI 02 — IMAGE DAN VERSI PERANGKAT LUNAK
+Diambil: 09 November 2026 14:05:10 WIB
+
+$ docker images hadoop-lab
+REPOSITORY   TAG       IMAGE ID       SIZE      CREATED AT
+hadoop-lab   3.5.0     1cd4e2555e54   3.69GB    2026-10-17 13:31:27 +0700 WIB
+
+$ docker image inspect hadoop-lab:3.5.0 --format '{{.Id}}'
+sha256:1cd4e2555e547577eec799af29789cf6489b64146a14d02d25dadf8f1f2ca828
+
+===== master =====
+$ java -version
+openjdk version "17.0.20.1" 2026-08-18
+OpenJDK Runtime Environment (build 17.0.20.1+1-1-24.04-Ubuntu)
+OpenJDK 64-Bit Server VM (build 17.0.20.1+1-1-24.04-Ubuntu, mixed mode, sharing)
+$ javac -version
+javac 17.0.20.1
+$ hadoop version (baris pertama)
+Hadoop 3.5.0
+
+===== datanode1 =====
+$ java -version
+openjdk version "17.0.20.1" 2026-08-18
+OpenJDK Runtime Environment (build 17.0.20.1+1-1-24.04-Ubuntu)
+OpenJDK 64-Bit Server VM (build 17.0.20.1+1-1-24.04-Ubuntu, mixed mode, sharing)
+$ javac -version
+javac 17.0.20.1
+$ hadoop version (baris pertama)
+Hadoop 3.5.0
+
+===== datanode2 =====
+$ java -version
+openjdk version "17.0.20.1" 2026-08-18
+OpenJDK Runtime Environment (build 17.0.20.1+1-1-24.04-Ubuntu)
+OpenJDK 64-Bit Server VM (build 17.0.20.1+1-1-24.04-Ubuntu, mixed mode, sharing)
+$ javac -version
+javac 17.0.20.1
+$ hadoop version (baris pertama)
+Hadoop 3.5.0

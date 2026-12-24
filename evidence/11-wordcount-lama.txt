@@ -1,0 +1,8 @@
+BUKTI 11 — WORDCOUNT 17 OKTOBER 2026 (JOB LAMA)
+Diambil: 09 November 2026 13:55:02 WIB
+
+Sumber: JobHistoryServer, job_1792218785363_0001
+Status: SUCCEEDED (dibaca ulang dari server, bukan dari catatan lama)
+
+$ curl http://127.0.0.1:19888/jobhistory/job/job_1792218785363_0001
+ MapReduce Job job_1792218785363_0001 This page will not function without javascript enabled. Please enable javascript on your browser. Logged in as: dr.who MapReduce Job job_1792218785363_0001 Application About Jobs Job Overview Counters Configuration Map tasks Reduce tasks Tools Configuration Local logs Server stacks Server metrics Job Overview Job Name: word count User Name: master Queue: root.default State: SUCCEEDED Uberized: false Submitted: Sat Oct 17 06:34:20 GMT 2026 Started: Sat Oct 17 06:34:23 GMT 2026 Finished: Sat Oct 17 06:34:30 GMT 2026 Elapsed: 7sec Diagnostics: Average Map Time 1sec Average Shuffle Time 0sec Average Merge Time 0sec Average Reduce Time 0sec ApplicationMaster Attempt Number Start Time Node Logs 1 Sat Oct 17 06:34:21 GMT 2026 datanode2:8042 logs Task Type Total Complete Map 1 1 Reduce 1 1 Attempt Type Failed Killed Successful Maps 0 0 1 Reduces 0 0 1 

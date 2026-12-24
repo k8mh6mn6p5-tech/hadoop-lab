@@ -1,0 +1,16 @@
+BUKTI 06 — PROSES JAVA (jps) DI TIAP NODE
+Diambil: 09 November 2026 13:55:02 WIB
+
+===== master =====
+176 NameNode
+465 JobHistoryServer
+289 SecondaryNameNode
+365 ResourceManager
+
+===== datanode1 =====
+64 DataNode
+170 NodeManager
+
+===== datanode2 =====
+64 DataNode
+171 NodeManager

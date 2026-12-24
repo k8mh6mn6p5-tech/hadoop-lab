@@ -1,0 +1,23 @@
+BUKTI 05 — STATUS CONTAINER DAN PORT
+Diambil: 09 November 2026 13:55:02 WIB
+
+$ docker ps
+NAMES       STATUS         IMAGE              PORTS
+datanode2   Up 6 minutes   hadoop-lab:3.5.0   127.0.0.1:8043->8042/tcp, 127.0.0.1:9865->9864/tcp
+datanode1   Up 6 minutes   hadoop-lab:3.5.0   127.0.0.1:8042->8042/tcp, 127.0.0.1:9864->9864/tcp
+master      Up 6 minutes   hadoop-lab:3.5.0   127.0.0.1:8088->8088/tcp, 127.0.0.1:9870->9870/tcp, 127.0.0.1:19888->19888/tcp
+
+Pemetaan port ke host:
+[master]
+19888/tcp -> 127.0.0.1:19888
+8088/tcp -> 127.0.0.1:8088
+9870/tcp -> 127.0.0.1:9870
+
+[datanode1]
+8042/tcp -> 127.0.0.1:8042
+9864/tcp -> 127.0.0.1:9864
+
+[datanode2]
+8042/tcp -> 127.0.0.1:8043
+9864/tcp -> 127.0.0.1:9865
+

@@ -1,0 +1,69 @@
+BUKTI 07 — LAPORAN HDFS (dfsadmin -report)
+Diambil: 09 November 2026 13:55:16 WIB
+
+Safe mode is OFF
+
+Configured Capacity: 52479598592 (48.88 GB)
+Present Capacity: 37863424582 (35.26 GB)
+DFS Remaining: 37861933056 (35.26 GB)
+DFS Used: 1491526 (1.42 MB)
+DFS Used%: 0.00%
+Replicated Blocks:
+	Under replicated blocks: 0
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+	Badly Distributed Blocks: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+Erasure Coded Block Groups: 
+	Low redundancy block groups: 0
+	Block groups with corrupt internal blocks: 0
+	Missing block groups: 0
+	Badly Distributed Blocks: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+
+-------------------------------------------------
+Live datanodes (2):
+
+Name: 192.168.77.11:9866 (datanode1)
+Hostname: datanode1
+Decommission Status : Normal
+Configured Capacity: 26239799296 (24.44 GB)
+DFS Used: 745763 (728.28 KB)
+Non DFS Used: 5949255389 (5.54 GB)
+DFS Remaining: 18930950144 (17.63 GB)
+DFS Used%: 0.00%
+DFS Remaining%: 72.15%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Mon Nov 09 06:55:17 GMT 2026
+Last Block Report: Mon Nov 09 06:50:38 GMT 2026
+Num of Blocks: 7
+
+
+Name: 192.168.77.12:9866 (datanode2)
+Hostname: datanode2
+Decommission Status : Normal
+Configured Capacity: 26239799296 (24.44 GB)
+DFS Used: 745763 (728.28 KB)
+Non DFS Used: 5949222621 (5.54 GB)
+DFS Remaining: 18930982912 (17.63 GB)
+DFS Used%: 0.00%
+DFS Remaining%: 72.15%
+Configured Cache Capacity: 0 (0 B)
+Cache Used: 0 (0 B)
+Cache Remaining: 0 (0 B)
+Cache Used%: 100.00%
+Cache Remaining%: 0.00%
+Xceivers: 0
+Last contact: Mon Nov 09 06:55:15 GMT 2026
+Last Block Report: Mon Nov 09 06:50:41 GMT 2026
+Num of Blocks: 7
+
+

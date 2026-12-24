@@ -1,0 +1,59 @@
+BUKTI 16 — VERIFIKASI ULANG LENGKAP, 9 NOVEMBER 2026
+Diambil: Monday, 09 November 2026 13:56:07 WIB
+
+Tujuan: membuktikan klaster masih utuh dan seluruh layanan berjalan
+setelah host dimatikan, mesin Docker dihidupkan ulang, dan daemon dinyalakan kembali.
+
+[1] Status container
+NAMES       STATUS         IMAGE
+datanode2   Up 8 minutes   hadoop-lab:3.5.0
+datanode1   Up 8 minutes   hadoop-lab:3.5.0
+master      Up 8 minutes   hadoop-lab:3.5.0
+
+[2] Safe mode
+Safe mode is OFF
+
+[3] Ringkasan HDFS
+Configured Capacity: 52479598592 (48.88 GB)
+DFS Remaining: 37861924864 (35.26 GB)
+DFS Used: 1491526 (1.42 MB)
+	Under replicated blocks: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+Live datanodes (2):
+Configured Capacity: 26239799296 (24.44 GB)
+
+[4] NameNode: cluster ID dan block pool ID (berkas metadata VERSION)
+clusterID=CID-hadoop-lab-2026
+blockpoolID=BP-1962775095-192.168.77.10-1792218768665
+[5] NodeManager
+Total Nodes:2
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+ datanode1:44695	        RUNNING	   datanode1:8042	                           0
+ datanode2:38711	        RUNNING	   datanode2:8042	                           0
+
+[6] Aplikasi YARN
+Total number of applications (application-types: [], states: [NEW, NEW_SAVING, SUBMITTED, ACCEPTED, RUNNING, FINISHED, FAILED, KILLED] and tags: []):1
+                Application-Id	    Application-Name	    Application-Type	      User	     Queue	             State	       Final-State	       Progress	                       Tracking-URL
+application_1794207034395_0001	          word count	           MAPREDUCE	    master	root.default	          FINISHED	         SUCCEEDED	           100%	http://master:19888/jobhistory/job/job_1794207034395_0001
+
+[7] fsck berkas input (replikasi 2)
+FSCK started by master (auth:SIMPLE) from /192.168.77.10 for path /user/master/input-wordcount/contoh.txt at Mon Nov 09 06:56:10 GMT 2026
+
+/user/master/input-wordcount/contoh.txt 66 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-1962775095-192.168.77.10-1792218768665:blk_1073741825_1001 len=66 Live_repl=2  [DatanodeInfoWithStorage[192.168.77.11:9866,DS-9024b8e4-3498-4e0b-8a8c-420eee586af2,DISK], DatanodeInfoWithStorage[192.168.77.12:9866,DS-2a61740c-b7b8-40d4-8d2a-50c7af93edd4,DISK]]
+
+[8] JobHistory lama (17 Oktober) dan baru (9 November)
+job_1792218785363_0001        HTTP=200  State: SUCCEEDED
+job_1794207034395_0001        HTTP=200  State: SUCCEEDED
+
+[9] Tangkapan layar yang diambil ulang
+01-namenode.png  69ce3a63ab65f974ce399f1f33efa2e1…  181440 byte
+02-datanode.png  b967852fd2d8f5034e2bea91b7c913a5…  148214 byte
+03-yarn-nodes.png  8958f201fc5a6ac5e5bccbf4b1273e66…  233770 byte
+04-jobhistory.png  371e748140b040916618c5795817087f…  199782 byte
+05-jobhistory-verifikasi.png  9e61bb68bde92124258730a4cbd08982…  196963 byte
+
+KESIMPULAN: seluruh pemeriksaan lolos. Tidak ada blok hilang atau under-replicated;
+dua DataNode dan dua NodeManager RUNNING; job lama tetap dapat dibaca dari JobHistoryServer;
+job verifikasi baru selesai SUCCEEDED dengan output identik.

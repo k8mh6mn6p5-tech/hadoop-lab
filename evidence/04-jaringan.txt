@@ -1,0 +1,36 @@
+BUKTI 04 — JARINGAN DOCKER
+Diambil: 09 November 2026 13:55:16 WIB
+
+$ docker network inspect hadoop-net
+Nama: hadoop-net
+Driver: bridge
+Subnet: 192.168.77.0/24
+Container: master=192.168.77.10/24 datanode1=192.168.77.11/24 datanode2=192.168.77.12/24 
+
+$ cat /etc/hosts (master)
+127.0.0.1	localhost
+::1	localhost ip6-localhost ip6-loopback
+fe00::	ip6-localnet
+ff00::	ip6-mcastprefix
+ff02::1	ip6-allnodes
+ff02::2	ip6-allrouters
+192.168.77.10	master
+192.168.77.11	datanode1
+192.168.77.12	datanode2
+192.168.77.10	master
+
+$ hostname -I (tiap node)
+master     192.168.77.10 
+datanode1  192.168.77.11 
+datanode2  192.168.77.12 
+
+$ ping -c 1 datanode1 (dari master)
+--- datanode1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.838/0.838/0.838/0.000 ms
+
+$ getent hosts master datanode1 datanode2
+192.168.77.10   master
+192.168.77.10   master
+192.168.77.11   datanode1
+192.168.77.12   datanode2

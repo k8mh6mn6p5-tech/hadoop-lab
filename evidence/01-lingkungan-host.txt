@@ -1,0 +1,25 @@
+BUKTI 01 — LINGKUNGAN HOST
+Diambil: Monday, 09 November 2026 13:55:15 WIB
+
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		26.6
+BuildVersion:		25G72
+
+$ uname -m
+arm64
+
+$ sysctl -n hw.ncpu hw.memsize
+8
+8589934592
+
+$ colima status
+time="2026-11-09T13:55:15+07:00" level=info msg="colima is running using macOS Virtualization.Framework"
+time="2026-11-09T13:55:15+07:00" level=info msg="arch: aarch64"
+time="2026-11-09T13:55:15+07:00" level=info msg="runtime: docker"
+time="2026-11-09T13:55:15+07:00" level=info msg="mountType: virtiofs"
+time="2026-11-09T13:55:15+07:00" level=info msg="docker socket: unix:///Users/yonan/.colima/default/docker.sock"
+time="2026-11-09T13:55:15+07:00" level=info msg="containerd socket: unix:///Users/yonan/.colima/default/containerd.sock"
+
+$ docker version --format '{{.Server.Version}}'
+29.5.2

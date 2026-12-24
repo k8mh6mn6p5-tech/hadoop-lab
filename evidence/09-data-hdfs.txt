@@ -1,0 +1,31 @@
+BUKTI 09 — DATA DI HDFS
+Diambil: 09 November 2026 13:55:19 WIB
+
+$ hdfs dfs -ls -R /user/master
+drwxr-xr-x   - master supergroup          0 2026-10-17 06:34 /user/master/input-wordcount
+-rw-r--r--   2 master supergroup         66 2026-10-17 06:34 /user/master/input-wordcount/contoh.txt
+drwxr-xr-x   - master supergroup          0 2026-11-09 06:53 /user/master/output-verifikasi-20261109
+-rw-r--r--   2 master supergroup          0 2026-11-09 06:53 /user/master/output-verifikasi-20261109/_SUCCESS
+-rw-r--r--   2 master supergroup         49 2026-11-09 06:53 /user/master/output-verifikasi-20261109/part-r-00000
+drwxr-xr-x   - master supergroup          0 2026-10-17 06:34 /user/master/output-wordcount
+-rw-r--r--   2 master supergroup          0 2026-10-17 06:34 /user/master/output-wordcount/_SUCCESS
+-rw-r--r--   2 master supergroup         49 2026-10-17 06:34 /user/master/output-wordcount/part-r-00000
+
+$ hdfs dfs -cat /user/master/input-wordcount/contoh.txt
+hadoop data science
+hadoop virtualbox cluster
+data science hadoop
+
+$ hdfs dfs -cat /user/master/output-wordcount/part-r-00000
+cluster	1
+data	2
+hadoop	3
+science	2
+virtualbox	1
+
+$ hdfs dfs -cat /user/master/output-verifikasi-20261109/part-r-00000
+cluster	1
+data	2
+hadoop	3
+science	2
+virtualbox	1

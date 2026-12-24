@@ -1,0 +1,13 @@
+BUKTI 03 — VERIFIKASI SHA-512 PADA SAAT BUILD
+Diambil: 09 November 2026 13:55:02 WIB
+
+Nilai SHA-512 yang diwajibkan oleh Dockerfile (ARG HADOOP_SHA512):
+04ab94496cc00c8b7a28d03f6308eff8d2a4e7f37a9da5e8e086e4d6fc990e7a94d661908f6a6136039536efb362614b8aecdef185b5fb8ed588f0b152c7aa16
+
+Bukti dari riwayat layer image (buildkit menyimpan perintah dan ARG):
+RUN |1 HADOOP_SHA512=04ab94496cc00c8b7a28d03f6308eff8d2a4e7f37a9da5e8e086e4d6fc990e7a94d661908f6a6136039536efb362614b8aecdef185b5fb8ed588f0b152c7aa16 /bin/sh -c JAVA_HOME_DETECTED="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"     && sed "s|@JAVA_HOME@|$JAVA_HOME_DETECTED|" /opt/lab/bashrc-hadoop-block.txt >> /home/master/.bashrc     && sed "s|@JAVA_HOME@|$JAVA_HOME_DETECTED|" /opt/lab/bashrc-hadoop-block.txt >> /home/master/.profile     && printf 'export JAVA_HOME=%s\n' "$JAVA_HOME_DETECTED" >> /opt/hadoop/etc/hadoop/hadoop-env.sh     && chown master:master /home/master/.bashrc /home/master/.profile     && su - master -c "hadoop version"
+RUN |1 HADOOP_SHA512=04ab94496cc00c8b7a28d03f6308eff8d2a4e7f37a9da5e8e086e4d6fc990e7a94d661908f6a6136039536efb362614b8aecdef185b5fb8ed588f0b152c7aa16 /bin/sh -c echo "$HADOOP_SHA512  /tmp/hadoop-3.5.0.tar.gz" | sha512sum -c -     && tar -xzf /tmp/hadoop-3.5.0.tar.gz -C /opt     && ln -sfnT /opt/hadoop-3.5.0 /opt/hadoop     && rm -f /tmp/hadoop-3.5.0.tar.gz
+ARG HADOOP_SHA512=04ab94496cc00c8b7a28d03f6308eff8d2a4e7f37a9da5e8e086e4d6fc990e7a94d661908f6a6136039536efb362614b8aecdef185b5fb8ed588f0b152c7aa16
+
+Catatan: arsip hadoop-3.5.0.tar.gz dihapus di dalam image setelah ekstraksi (rm -f),
+sehingga verifikasi ulang checksum dilakukan terhadap catatan layer build di atas.

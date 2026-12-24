@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan Instalasi dan Verifikasi Klaster Apache Hadoop 3.5.0</title>
+<style>
+  @page { size: A4; margin: 19mm 17mm 21mm 17mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 10.8pt;
+    line-height: 1.55;
+    color: #1b2420;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  p { margin: 0 0 3.1mm; text-align: justify; orphans: 2; widows: 2; }
+  ul, ol { margin: 1.5mm 0 3.4mm 5.5mm; padding: 0; }
+  li { margin: 0 0 1.2mm; text-align: justify; }
+  strong { color: #10291d; }
+  em { color: #33463b; }
+
+  h1, h2, h3, h4 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #14532d; }
+  h2 { font-size: 13.2pt; line-height: 1.25; margin: 6.5mm 0 2.6mm; padding-left: 3mm; border-left: 3.5pt solid #b7791f; break-after: avoid; }
+  h3 { font-size: 10.9pt; line-height: 1.3; margin: 4.6mm 0 1.8mm; color: #1f4d36; break-after: avoid; }
+  h4 { font-size: 9.8pt; margin: 3.6mm 0 1.2mm; color: #2f5d45; }
+
+  .chapter { break-before: page; }
+  .chapter-head { border-bottom: 2.2pt solid #14532d; padding-bottom: 2.8mm; margin-bottom: 5.5mm; }
+  .chapter-head .kicker {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 8.2pt; letter-spacing: 1.4pt; text-transform: uppercase;
+    color: #6b7f72; margin-bottom: 1.4mm;
+  }
+  .chapter-head h1 { font-size: 19pt; line-height: 1.16; margin: 0; color: #14532d; }
+  .chapter-head .lead { font-size: 10.4pt; color: #4d6156; margin: 2mm 0 0; text-align: left; }
+
+  .cover {
+    height: 257mm; width: 100%; overflow: hidden; position: relative;
+    background: linear-gradient(152deg, #082418 0%, #0f3d27 46%, #1c6138 100%);
+    color: #fff; padding: 20mm 19mm 15mm;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cover::before {
+    content: ""; position: absolute; right: -62mm; top: -52mm; width: 190mm; height: 190mm;
+    border: 0.7pt solid rgba(255,255,255,.16); border-radius: 50%;
+  }
+  .cover::after {
+    content: ""; position: absolute; right: -10mm; top: -8mm; width: 112mm; height: 112mm;
+    border: 0.7pt solid rgba(255,255,255,.10); border-radius: 50%;
+  }
+  .cover-top { position: relative; z-index: 2; }
+  .cover-kicker {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 8.6pt; letter-spacing: 2.4pt; text-transform: uppercase; color: #cfe4d6;
+  }
+  .cover-rule { width: 32mm; height: 2.4pt; background: #d9a441; margin: 6mm 0 7mm; }
+  .cover h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 39pt; line-height: 1.04; color: #fff; margin: 0; font-weight: 700;
+    letter-spacing: -0.4pt; max-width: 160mm;
+  }
+  .cover-sub {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 12.2pt; line-height: 1.5; color: #d7e8dd; margin: 7mm 0 0; max-width: 150mm;
+  }
+  .cover-badge {
+    display: inline-block; margin-top: 8mm; padding: 2mm 4mm;
+    border: 0.7pt solid rgba(255,255,255,.35); border-radius: 1.5mm;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 8.6pt;
+    letter-spacing: .6pt; color: #e8f3ec;
+  }
+  .cover-meta {
+    position: relative; z-index: 2; border-top: 0.7pt solid rgba(255,255,255,.24);
+    padding-top: 4mm; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 10mm;
+  }
+  .cover-meta .label {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 7.2pt; letter-spacing: 1.1pt; text-transform: uppercase; color: #a9c9b6; margin-bottom: .6mm;
+  }
+  .cover-meta .value { font-size: 10.2pt; color: #f4faf6; line-height: 1.35; }
+  .cover-foot {
+    position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 6mm; flex-wrap: wrap;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 7.4pt; color: #b7d2c2;
+    margin-top: 6mm;
+  }
+
+  .frontmatter { break-before: page; }
+  .frontmatter h1 {
+    font-size: 18pt; margin: 0 0 1.5mm; color: #14532d;
+  }
+  .frontmatter .sub { color: #5c7166; font-size: 10pt; margin: 0 0 5mm; }
+  .frontmatter .head-rule { height: 2pt; background: #14532d; width: 100%; margin: 0 0 5mm; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.2mm; margin: 4mm 0 5mm; }
+  .stat {
+    border: 0.7pt solid #d5e1d8; border-top: 2.6pt solid #2f6b46; background: #f7faf7;
+    padding: 3mm 3.4mm; min-height: 21mm;
+  }
+  .stat .num {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 20pt; font-weight: 700;
+    line-height: 1; color: #14532d;
+  }
+  .stat .cap {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 7.6pt;
+    text-transform: uppercase; letter-spacing: .7pt; color: #60766a; margin-top: 1.5mm;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; line-height: 1.4; margin: 3mm 0 4.2mm; }
+  thead { display: table-header-group; }
+  th {
+    background: #14532d; color: #fff; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 8.2pt; letter-spacing: .2pt; text-align: left; padding: 2.1mm 2.4mm; font-weight: 600;
+  }
+  td { border-bottom: 0.5pt solid #d9e3db; padding: 1.8mm 2.4mm; vertical-align: top; }
+  tbody tr:nth-child(even) td { background: #f6f9f6; }
+  table.tight td, table.tight th { padding: 1.4mm 2mm; }
+  .num-col { text-align: right; white-space: nowrap; }
+  .center { text-align: center; }
+  .muted { color: #61766b; }
+  .small { font-size: 8.7pt; }
+
+  pre {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 7.7pt; line-height: 1.45; color: #17251d;
+    background: #f5f8f5; border: 0.5pt solid #d7e2d9; border-left: 3pt solid #4d7c0f;
+    padding: 3mm 3.4mm; margin: 2.8mm 0 4mm; white-space: pre-wrap; word-break: break-word;
+    break-inside: avoid;
+  }
+  pre.long { break-inside: auto; }
+  code {
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.5pt;
+    background: #eef4ef; color: #1d3b2a; padding: 0 .8mm; border-radius: .8mm;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  .box {
+    border: 0.6pt solid #d6e2d9; border-left: 3.4pt solid #4d7c0f; background: #f5faf5;
+    padding: 3.2mm 4.2mm; margin: 3.6mm 0 4.2mm; break-inside: avoid;
+  }
+  .box.warn { border-left-color: #b7791f; background: #fdf8ee; }
+  .box.info { border-left-color: #2b5f9e; background: #f1f6fc; }
+  .box.dark { border-left-color: #14532d; background: #eef5ef; }
+  .box h4 { margin: 0 0 1.4mm; font-size: 9.4pt; color: #14532d; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+
+  figure { margin: 3.6mm 0 4.6mm; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 0.6pt solid #c6d4c9; }
+  figcaption {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 8.1pt; line-height: 1.42; color: #52685c; margin-top: 1.8mm;
+  }
+  figcaption b { color: #14532d; }
+
+  .toc { margin-top: 1mm; }
+  .toc-item {
+    display: flex; align-items: baseline; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 10pt; margin: 2.4mm 0; color: #1d3327;
+  }
+  .toc-item.sub { font-size: 9pt; margin: 1.3mm 0 1.3mm 7mm; color: #4f6559; }
+  .toc-dots { flex: 1; border-bottom: 0.8pt dotted #a7b9ac; margin: 0 2mm; transform: translateY(-.8mm); }
+  .toc-page { width: 9mm; flex: 0 0 9mm; text-align: right; font-weight: 700; color: #14532d; white-space: nowrap; overflow: hidden; }
+  .toc-item { min-width: 0; }
+  .toc-dots { min-width: 0; }
+  .toc-section {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 7.8pt;
+    letter-spacing: 1.3pt; text-transform: uppercase; color: #7a8f82; margin: 5mm 0 2mm;
+  }
+
+  .signature { margin-top: 7mm; display: flex; justify-content: flex-end; }
+  .frontmatter .signature { margin-top: 7mm; }
+  .signature .block { width: 72mm; text-align: center; font-size: 10pt; }
+  .signature .space { height: 15mm; }
+  .signature .name { font-weight: 700; border-top: 0.7pt solid #33463b; padding-top: 1.5mm; }
+
+  .page-break { break-before: page; }
+  .keep { break-inside: avoid; }
+  .divider { height: 0.6pt; background: #d5e1d8; margin: 6mm 0; }
+
+  .appendix h1 { font-size: 17pt; }
+  .appendix pre { font-size: 7.2pt; }
+  .appendix table { font-size: 8.6pt; }
+
+  .checklist td:first-child { width: 7mm; text-align: center; font-weight: 700; color: #14532d; }
+  .checklist td:nth-child(2) { width: 58mm; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<div class="cover">
+  <div class="cover-top">
+    <div class="cover-kicker">Laporan Praktikum · Semester 5</div>
+    <div class="cover-rule"></div>
+    <h1>Instalasi dan Verifikasi Klaster Apache Hadoop 3.5.0</h1>
+    <p class="cover-sub">Satu NameNode, dua worker, dan WordCount end-to-end pada lingkungan container Docker&nbsp;— disertai bukti perintah dan tangkapan layar dashboard.</p>
+    <div class="cover-badge">HADOOP 3.5.0 &nbsp;·&nbsp; JAVA 17 &nbsp;·&nbsp; UBUNTU 24.04</div>
+  </div>
+
+  <div>
+    <div class="cover-meta">
+      <div><div class="label">Disusun oleh</div><div class="value">Yonan Fadhilah Malik R</div></div>
+      <div><div class="label">NIM</div><div class="value">L200240265</div></div>
+      <div><div class="label">Mata kuliah</div><div class="value">Praktikum DWHM — Semester 5</div></div>
+      <div><div class="label">Tanggal laporan</div><div class="value">9 November 2026</div></div>
+      <div><div class="label">Lingkungan</div><div class="value">macOS 26.6 · Colima 4 vCPU / 4 GiB · Docker 29.5.2</div></div>
+      <div><div class="label">Klaster</div><div class="value">master + datanode1 + datanode2 · 192.168.77.0/24</div></div>
+    </div>
+    <div class="cover-foot">
+      <span>16 berkas bukti · 5 tangkapan layar</span>
+      <span>Instalasi 17 Okt 2026 · Verifikasi 9 Nov 2026</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== CATATAN ADAPTASI ============================== -->
+<section class="frontmatter">
+  <h1>Catatan Adaptasi dan Pernyataan</h1>
+  <p class="sub">Dibaca sebelum menilai laporan. Bagian ini menjelaskan secara terbuka perbedaan lingkungan yang dipakai.</p>
+  <div class="head-rule"></div>
+
+  <p>Laporan ini mendokumentasikan klaster Hadoop tiga node yang dijalankan sebagai <strong>tiga container Docker</strong> di atas satu host macOS, bukan sebagai tiga mesin VirtualBox terpisah. Adaptasi ini dipilih karena mesin lab hanya memiliki 8 GiB RAM; tiga VM Ubuntu lengkap dengan desktop akan menghabiskan memori sebelum Hadoop sempat diuji. Container memberi pemisahan proses, hostname, alamat IP, dan filesystem yang setara secara logis, dengan konsumsi memori yang jauh lebih kecil.</p>
+
+  <p>Yang <strong>tetap sama</strong> dengan rancangan panduan: satu node master dan dua worker; hostname <code>master</code>, <code>datanode1</code>, <code>datanode2</code>; alamat statis <code>192.168.77.10</code>–<code>.12</code>; pemisahan proses NameNode, SecondaryNameNode, ResourceManager, JobHistoryServer, DataNode, dan NodeManager; konfigurasi XML yang identik; serta HDFS dan YARN yang benar-benar berjalan lintas node. Yang <strong>berbeda</strong>: lapisan virtualisasinya container, bukan VirtualBox; tidak ada desktop GUI di dalam node; dan perintah dijalankan melalui <code>docker exec</code>, bukan jendela terminal VM. Karena itu, bukti “tiga VM aktif” pada lembar asesmen diganti dengan bukti tiga container aktif beserta <code>jps</code> masing-masing.</p>
+
+  <h3>Hal yang tidak diklaim</h3>
+  <ul>
+    <li>Klaster ini bukan lingkungan produksi: tidak ada Kerberos, TLS, NameNode HA, ResourceManager HA, maupun backup metadata terjadwal.</li>
+    <li>Dua replika pada dua container di satu host <strong>tidak</strong> melindungi data dari kegagalan host, listrik, atau disk fisik yang sama.</li>
+    <li>Laporan tidak mengklaim performa MapReduce sebagai tolok ukur; WordCount dipakai untuk membuktikan alur terdistribusi, bukan kecepatan.</li>
+  </ul>
+
+  <div class="box warn">
+    <h4>Tanggal yang dipakai</h4>
+    <p>Instalasi, build image, dan job WordCount pertama terjadi pada <strong>17 Oktober 2026</strong>. Host kemudian dimatikan, mesin Docker berhenti, dan folder kerja di host hilang saat reset lingkungan. Pada <strong>9 November 2026</strong> container dihidupkan kembali, seluruh daemon dinyalakan, data HDFS diperiksa, job WordCount dijalankan ulang sebagai verifikasi, dan tangkapan layar diambil ulang. Tanggal asli pada job lama dan berkas HDFS dipertahankan apa adanya; laporan ini tidak mengubahnya menjadi tanggal verifikasi.</p>
+  </div>
+
+  <p>Dengan menyerahkan laporan ini, saya menyatakan bahwa seluruh keluaran perintah yang dikutip berasal dari klaster yang benar-benar dijalankan, bukan dari contoh atau rekaan. Berkas bukti mentah tersedia di folder <code>evidence/</code> dan dilampirkan pada Lampiran B. Jika ada nilai yang berubah karena layanan dijalankan ulang, perubahan itu dijelaskan, bukan disembunyikan.</p>
+
+  <div class="signature">
+    <div class="block">
+      <div>Yogyakarta, 9 November 2026</div>
+      <div class="space"></div>
+      <div class="name">Yonan Fadhilah Malik R<br><span style="font-weight:400;font-size:9pt">NIM L200240265</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== DAFTAR ISI ============================== -->
+<section class="frontmatter">
+  <h1>Daftar Isi</h1>
+  <p class="sub">Nomor halaman mengikuti hasil cetak final.</p>
+  <div class="head-rule"></div>
+
+  <div class="toc">
+    <div class="toc-section">Bagian awal</div>
+    <div class="toc-item"><span>Catatan Adaptasi dan Pernyataan</span><span class="toc-dots"></span><span class="toc-page">2</span></div>
+    <div class="toc-item"><span>Ringkasan Eksekutif</span><span class="toc-dots"></span><span class="toc-page">4</span></div>
+
+    <div class="toc-section">Isi utama</div>
+    <div class="toc-item"><span>1. Pendahuluan</span><span class="toc-dots"></span><span class="toc-page">5</span></div>
+    <div class="toc-item"><span>2. Arsitektur Klaster</span><span class="toc-dots"></span><span class="toc-page">7</span></div>
+    <div class="toc-item"><span>3. Membangun Image Klaster</span><span class="toc-dots"></span><span class="toc-page">9</span></div>
+    <div class="toc-item"><span>4. Jaringan dan Resolusi Nama</span><span class="toc-dots"></span><span class="toc-page">12</span></div>
+    <div class="toc-item"><span>5. Konfigurasi Hadoop</span><span class="toc-dots"></span><span class="toc-page">14</span></div>
+    <div class="toc-item"><span>6. Menjalankan Layanan</span><span class="toc-dots"></span><span class="toc-page">17</span></div>
+    <div class="toc-item"><span>7. Verifikasi HDFS dan YARN</span><span class="toc-dots"></span><span class="toc-page">19</span></div>
+    <div class="toc-item"><span>8. WordCount dari Awal sampai Akhir</span><span class="toc-dots"></span><span class="toc-page">24</span></div>
+    <div class="toc-item"><span>9. Pemadaman dan Pemulihan</span><span class="toc-dots"></span><span class="toc-page">27</span></div>
+    <div class="toc-item"><span>10. Pembahasan</span><span class="toc-dots"></span><span class="toc-page">30</span></div>
+    <div class="toc-item"><span>11. Kesimpulan</span><span class="toc-dots"></span><span class="toc-page">32</span></div>
+    <div class="toc-item"><span>Daftar Referensi</span><span class="toc-dots"></span><span class="toc-page">33</span></div>
+
+    <div class="toc-section">Lampiran</div>
+    <div class="toc-item"><span>Lampiran A — Konfigurasi Lengkap</span><span class="toc-dots"></span><span class="toc-page">34</span></div>
+    <div class="toc-item"><span>Lampiran B — Daftar Bukti dan Perintah</span><span class="toc-dots"></span><span class="toc-page">38</span></div>
+    <div class="toc-item"><span>Lampiran C — Cuplikan Keluaran</span><span class="toc-dots"></span><span class="toc-page">40</span></div>
+  </div>
+
+  <div class="box info" style="margin-top:8mm">
+    <h4>Daftar gambar</h4>
+    <p class="small" style="margin-bottom:1mm">Gambar 1 — Ringkasan NameNode (9 November 2026) · halaman 20</p>
+    <p class="small" style="margin-bottom:1mm">Gambar 2 — Dua DataNode in service · halaman 21</p>
+    <p class="small" style="margin-bottom:1mm">Gambar 3 — Dua NodeManager RUNNING dan satu aplikasi selesai · halaman 21</p>
+    <p class="small" style="margin-bottom:1mm">Gambar 4 — JobHistory job 17 Oktober 2026 · halaman 22</p>
+    <p class="small" style="margin-bottom:0">Gambar 5 — JobHistory job verifikasi 9 November 2026 · halaman 22</p>
+  </div>
+</section>
+
+<!-- ============================== RINGKASAN ============================== -->
+<section class="frontmatter" id="ringkasan">
+  <h1>Ringkasan Eksekutif</h1>
+  <p class="sub">Hasil akhir, angka kunci, dan batas yang perlu dibaca bersama laporan.</p>
+  <div class="head-rule"></div>
+
+  <p>Klaster Hadoop 3.5.0 berhasil dibangun dan dijalankan dengan topologi satu master dan dua worker. NameNode aktif pada <code>master:9870</code>, ResourceManager pada <code>master:8088</code>, dan JobHistoryServer pada <code>master:19888</code>. Kedua worker terdaftar sebagai DataNode sekaligus NodeManager. WordCount dijalankan dua kali—pada 17 Oktober 2026 sebagai pelaksanaan tugas dan pada 9 November 2026 sebagai verifikasi ulang—dan keduanya berstatus <strong>SUCCEEDED</strong> dengan isi output identik.</p>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="num">3</div><div class="cap">Container aktif</div></div>
+    <div class="stat"><div class="num">8</div><div class="cap">Daemon Java berjalan</div></div>
+    <div class="stat"><div class="num">2</div><div class="cap">DataNode in service</div></div>
+    <div class="stat"><div class="num">2</div><div class="cap">NodeManager RUNNING</div></div>
+    <div class="stat"><div class="num">0</div><div class="cap">Blok hilang / under-replicated</div></div>
+    <div class="stat"><div class="num">2×</div><div class="cap">Faktor replikasi</div></div>
+  </div>
+
+  <table class="tight">
+    <thead><tr><th style="width:38%">Pemeriksaan</th><th>Hasil</th><th style="width:22%">Bukti</th></tr></thead>
+    <tbody>
+      <tr><td>Status container</td><td><code>master</code>, <code>datanode1</code>, <code>datanode2</code> — Up, image <code>hadoop-lab:3.5.0</code></td><td>Bukti 05</td></tr>
+      <tr><td>Proses Hadoop</td><td>4 daemon di master, 2 di tiap worker; total 8</td><td>Bukti 06</td></tr>
+      <tr><td>HDFS</td><td>Safe mode OFF; 2 DataNode; kapasitas 48,88 GB; 0 blok hilang</td><td>Bukti 07</td></tr>
+      <tr><td>YARN</td><td>2 NodeManager RUNNING; 1 aplikasi FINISHED/SUCCEEDED</td><td>Bukti 08, 12</td></tr>
+      <tr><td>Replikasi</td><td><code>Live_repl=2</code> pada blok 66 byte di <code>.11</code> dan <code>.12</code></td><td>Bukti 10</td></tr>
+      <tr><td>WordCount lama</td><td><code>job_1792218785363_0001</code> SUCCEEDED, 17 Oktober 2026</td><td>Bukti 11, 13</td></tr>
+      <tr><td>WordCount verifikasi</td><td><code>job_1794207034395_0001</code> SUCCEEDED, 9 November 2026</td><td>Bukti 12, 13</td></tr>
+      <tr><td>Isi output</td><td><code>hadoop 3</code>, <code>data 2</code>, <code>science 2</code>, <code>cluster 1</code>, <code>virtualbox 1</code></td><td>Bukti 09</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box warn">
+    <h4>Batas yang harus dibaca bersama angka di atas</h4>
+    <p>Seluruh angka berasal dari satu host fisik. “Dua replika” berarti dua salinan pada dua container di host yang sama, bukan dua kegagalan perangkat keras yang saling bebas. Klaster membuktikan pemahaman HDFS, YARN, dan MapReduce; klaster ini tidak membuktikan ketahanan produksi. Rincian batas ada pada Bab 10.</p>
+  </div>
+
+</section>
+
+<!-- ============================== BAB 1 ============================== -->
+<section class="chapter" id="bab1">
+  <div class="chapter-head">
+    <div class="kicker">Bab 1</div>
+    <h1>1. Pendahuluan</h1>
+    <p class="lead">Mengapa klaster dibangun, apa yang ingin dibuktikan, dan bagaimana bukti dikumpulkan.</p>
+  </div>
+
+  <h2>1.1 Latar belakang</h2>
+  <p>Data yang tidak lagi muat di satu mesin menuntut cara penyimpanan dan pemrosesan yang berbeda. HDFS membagi berkas menjadi blok dan menyebarkan salinannya ke beberapa DataNode; YARN memisahkan pengelolaan sumber daya dari aplikasi yang berjalan; MapReduce membagi pekerjaan menjadi tahap <em>map</em> dan <em>reduce</em> yang dieksekusi di dekat data. Ketiga komponen itu saling bergantung: HDFS tanpa YARN tidak dapat menjalankan aplikasi terdistribusi, dan YARN tanpa DataNode tidak memiliki tempat menyimpan hasil.</p>
+  <p>Panduan praktikum meminta klaster tiga VM: satu master dan dua worker. Laporan ini mengikuti rancangan logis tersebut, tetapi menjalankannya sebagai tiga container Docker pada satu host. Pilihan itu dijelaskan pada halaman Catatan Adaptasi; bab-bab berikut tidak menyembunyikan perbedaan yang muncul karenanya.</p>
+
+  <h2>1.2 Tujuan</h2>
+  <ol>
+    <li>Membangun image Linux yang berisi OpenJDK 17 dan Apache Hadoop 3.5.0 dengan verifikasi SHA-512.</li>
+    <li>Menyusun jaringan tiga node dengan hostname dan alamat IP statis yang saling mengenal.</li>
+    <li>Menerapkan konfigurasi HDFS, YARN, dan MapReduce yang konsisten untuk satu master dan dua worker.</li>
+    <li>Menjalankan seluruh daemon, lalu membuktikan registrasi DataNode dan NodeManager melalui perintah dan dashboard.</li>
+    <li>Menjalankan WordCount end-to-end, memeriksa replikasi blok, dan menafsirkan hasilnya.</li>
+    <li>Menguji pemulihan setelah layanan berhenti, serta membedakan data yang bertahan dari keadaan proses yang hilang.</li>
+  </ol>
+
+  <h2>1.3 Ruang lingkup dan batasan</h2>
+  <p>Ruang lingkup mencakup build image, jaringan, konfigurasi, start/stop layanan, verifikasi HDFS dan YARN, WordCount, dan pemulihan pascarestart. Laporan tidak membahas keamanan produksi (Kerberos, TLS), High Availability NameNode/ResourceManager, rack awareness fisik, monitoring terpusat, atau integrasi Spark/Hive/HBase. Semua itu disebut sebagai batas, bukan sebagai kekurangan yang disembunyikan.</p>
+
+  <h2>1.4 Metodologi dan pakta bukti</h2>
+  <p>Setiap langkah dijalankan di klaster yang benar-benar hidup, lalu diperiksa dengan tiga lapis: proses (<code>jps</code>), protokol layanan (<code>hdfs dfsadmin</code>, <code>yarn node</code>, <code>hdfs fsck</code>), dan antarmuka web (NameNode, YARN, JobHistory). Keluaran perintah disimpan mentah ke berkas bernomor, sedangkan dashboard diambil sebagai PNG beresolusi 2250×1425. Klaim pada laporan harus dapat ditelusuri ke salah satu berkas itu.</p>
+  <p>Reset lingkungan pada awal November 2026 menghilangkan folder kerja dan PDF lama, tetapi tidak menghilangkan mesin Docker beserta disk-nya. Laporan ini karena itu <strong>direkonstruksi dari klaster yang masih utuh</strong>, bukan diketik ulang dari ingatan: metadata NameNode, blok HDFS, dan job history lama masih dapat dibaca. Job WordCount baru dijalankan untuk membuktikan bahwa klaster tidak hanya menyimpan data lama, tetapi masih dapat memproses data pada tanggal verifikasi.</p>
+
+  <div class="box">
+    <h4>Prinsip yang dipakai</h4>
+    <p>Bila suatu angka berubah karena layanan dijalankan ulang—misalnya penghitung aplikasi YARN yang kembali nol—laporan menuliskan angka baru dan menjelaskan sebabnya. Tanggal job lama tidak diubah. Pembaca dapat membedakan “dibangun pada 17 Oktober” dari “diverifikasi pada 9 November”.</p>
+  </div>
+
+  <div class="box info">
+    <h4>Cara membaca bukti</h4>
+    <p>Setiap klaim teknis dirujuk ke berkas <code>evidence/01</code> sampai <code>evidence/16</code>. Format rujukan “Bukti 07” berarti berkas <code>07-dfsadmin-report.txt</code>. Perintah lengkap dan daftar berkas ada di Lampiran B; cuplikan keluaran ada di Lampiran C. Tangkapan layar dashboard memakai tanggal pengambilan 9 November 2026 dan dijelaskan pada Bab 7.</p>
+  </div>
+
+  <h2>1.5 Sistematika penulisan</h2>
+  <p>Bab 2 menjelaskan arsitektur dan padanan VM–container. Bab 3 sampai 6 membahas pembangunan image, jaringan, konfigurasi, dan cara menjalankan layanan. Bab 7 memuat verifikasi beserta tangkapan layar. Bab 8 menelusuri WordCount dari berkas lokal sampai output HDFS. Bab 9 mendokumentasikan pemadaman dan pemulihan; Bab 10 membahas trade-off; Bab 11 menyimpulkan. Lampiran A memuat konfigurasi lengkap, Lampiran B daftar bukti dan perintah, Lampiran C cuplikan keluaran.</p>
+</section>
+
+<!-- ============================== BAB 2 ============================== -->
+<section class="chapter" id="bab2">
+  <div class="chapter-head">
+    <div class="kicker">Bab 2</div>
+    <h1>2. Arsitektur Klaster</h1>
+    <p class="lead">Tiga node, dua lapisan peran, dan satu jaringan privat.</p>
+  </div>
+
+  <h2>2.1 Rancangan satu master dan dua worker</h2>
+  <p>Klaster terdiri dari tiga node. Master menjalankan NameNode sebagai pengelola namespace HDFS, SecondaryNameNode sebagai pembuat checkpoint metadata, ResourceManager sebagai pengatur sumber daya YARN, dan JobHistoryServer sebagai penyimpan riwayat aplikasi. Setiap worker menjalankan DataNode untuk menyimpan blok dan NodeManager untuk menjalankan container tugas. NameNode dan ResourceManager berada di node yang sama, tetapi merupakan proses yang berbeda dan tidak saling menggantikan.</p>
+
+  <table class="tight">
+    <thead><tr><th style="width:16%">Node</th><th style="width:19%">Alamat</th><th>Peran dan proses</th><th style="width:22%">Port yang dipublikasikan</th></tr></thead>
+    <tbody>
+      <tr><td><strong>master</strong></td><td>192.168.77.10</td><td>NameNode, SecondaryNameNode, ResourceManager, JobHistoryServer</td><td>9870, 8088, 19888</td></tr>
+      <tr><td><strong>datanode1</strong></td><td>192.168.77.11</td><td>DataNode, NodeManager</td><td>9864, 8042</td></tr>
+      <tr><td><strong>datanode2</strong></td><td>192.168.77.12</td><td>DataNode, NodeManager</td><td>9865, 8043</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2.2 Padanan VM–container</h2>
+  <p>Secara logis, container memperoleh peran yang sama seperti VM pada panduan. Perbedaannya terletak pada lapisan isolasi dan antarmuka operasional, bukan pada peran Hadoop.</p>
+
+  <table class="tight">
+    <thead><tr><th style="width:26%">Aspek</th><th>Tiga VM VirtualBox (panduan)</th><th>Klaster ini (container)</th></tr></thead>
+    <tbody>
+      <tr><td>Isolasi</td><td>Kernel dan OS tamu terpisah per VM</td><td>Namespace dan cgroup; kernel host dipakai bersama</td></tr>
+      <tr><td>Hostname dan IP</td><td>Diatur di dalam OS tamu</td><td>Diatur oleh Docker pada jaringan bridge</td></tr>
+      <tr><td>Proses Hadoop</td><td>Daemon dijalankan di terminal VM</td><td>Daemon dijalankan melalui <code>docker exec</code></td></tr>
+      <tr><td>Bukti “tiga node aktif”</td><td>Screenshot jendela VirtualBox</td><td><code>docker ps</code> + <code>jps</code> per container</td></tr>
+      <tr><td>Kegagalan host</td><td>Semua VM ikut mati</td><td>Semua container ikut mati</td></tr>
+      <tr><td>Konsumsi memori</td><td>Relatif besar (OS tamu penuh)</td><td>Relatif kecil (hanya proses yang diperlukan)</td></tr>
+    </tbody>
+  </table>
+
+  <p>Karena kernel dipakai bersama, isolasi container tidak sekuat VM. Namun untuk tujuan praktikum—memisahkan hostname, alamat, proses, dan direktori data—model ini cukup, dan justru memungkinkan ketiga node hidup dalam 4 GiB RAM yang dialokasikan ke mesin Docker.</p>
+
+  <h2>2.3 Topologi dan alur komunikasi</h2>
+  <figure style="margin-top:2mm">
+    <svg viewBox="0 0 720 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="#4d7c0f"/>
+        </marker>
+      </defs>
+      <rect x="1" y="1" width="718" height="298" fill="#f7faf7" stroke="#d5e1d8" stroke-width="1"/>
+      <text x="20" y="26" font-size="12" fill="#60766a" letter-spacing="1">JARINGAN PRIVAT hadoop-net · 192.168.77.0/24</text>
+
+      <rect x="250" y="48" width="220" height="78" rx="4" fill="#14532d"/>
+      <text x="360" y="74" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">master</text>
+      <text x="360" y="93" text-anchor="middle" font-size="10.5" fill="#d7e8dd">192.168.77.10</text>
+      <text x="360" y="111" text-anchor="middle" font-size="9.5" fill="#c3dccb">NameNode · ResourceManager</text>
+
+      <rect x="48" y="190" width="250" height="78" rx="4" fill="#ffffff" stroke="#2f6b46" stroke-width="1.4"/>
+      <text x="173" y="216" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">datanode1</text>
+      <text x="173" y="234" text-anchor="middle" font-size="10" fill="#52685c">192.168.77.11</text>
+      <text x="173" y="252" text-anchor="middle" font-size="9.5" fill="#52685c">DataNode · NodeManager</text>
+
+      <rect x="422" y="190" width="250" height="78" rx="4" fill="#ffffff" stroke="#2f6b46" stroke-width="1.4"/>
+      <text x="547" y="216" text-anchor="middle" font-size="14" font-weight="bold" fill="#14532d">datanode2</text>
+      <text x="547" y="234" text-anchor="middle" font-size="10" fill="#52685c">192.168.77.12</text>
+      <text x="547" y="252" text-anchor="middle" font-size="9.5" fill="#52685c">DataNode · NodeManager</text>
+
+      <line x1="300" y1="126" x2="173" y2="188" stroke="#4d7c0f" stroke-width="1.6" marker-end="url(#arrow)"/>
+      <line x1="420" y1="126" x2="547" y2="188" stroke="#4d7c0f" stroke-width="1.6" marker-end="url(#arrow)"/>
+      <text x="190" y="158" font-size="9" fill="#4d6b56">heartbeat · block report</text>
+      <text x="452" y="158" font-size="9" fill="#4d6b56">heartbeat · block report</text>
+      <text x="360" y="286" text-anchor="middle" font-size="9" fill="#60766a">NameNode dan ResourceManager berbagi node, tetapi merupakan proses yang berbeda.</text>
+    </svg>
+    <figcaption><b>Gambar arsitektur.</b> Master mengoordinasikan metadata dan sumber daya; worker menyimpan blok dan menjalankan tugas. Panah menunjukkan komunikasi heartbeat dan block report, bukan satu-satunya lalu lintas data.</figcaption>
+  </figure>
+
+  <h2>2.4 Spesifikasi host dan mesin Docker</h2>
+  <table class="tight">
+    <thead><tr><th style="width:32%">Komponen</th><th>Spesifikasi</th><th style="width:28%">Bukti</th></tr></thead>
+    <tbody>
+      <tr><td>Host</td><td>macOS 26.6, arsitektur arm64, 8 CPU, 8 GiB RAM</td><td>Bukti 01</td></tr>
+      <tr><td>Mesin Docker (Colima)</td><td>4 vCPU, 4 GiB RAM, disk 25 GiB, Virtualization.Framework</td><td>Bukti 01</td></tr>
+      <tr><td>Docker Engine</td><td>29.5.2, jaringan bridge <code>hadoop-net</code></td><td>Bukti 01, 04</td></tr>
+      <tr><td>Image klaster</td><td><code>hadoop-lab:3.5.0</code>, Ubuntu 24.04, ukuran 3,69 GB</td><td>Bukti 02</td></tr>
+      <tr><td>Java</td><td>OpenJDK 17.0.20.1 (headless)</td><td>Bukti 02</td></tr>
+      <tr><td>Hadoop</td><td>3.5.0, commit <code>dbcc7cd</code>, build 24 Maret 2026</td><td>Bukti 02</td></tr>
+      <tr><td>Penyimpanan HDFS</td><td>48,88 GB terkonfigurasi; 35,26 GB tersisa</td><td>Bukti 07</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box info">
+    <h4>Mengapa alamat 192.168.77.x?</h4>
+    <p>Subnet ini dipilih agar tidak bertabrakan dengan jaringan rumah yang umum (192.168.0.0/16 atau 10.0.0.0/8). Alamat diberikan eksplisit, bukan DHCP, supaya konfigurasi XML dan <code>/etc/hosts</code> tetap valid setelah container dihentikan dan dijalankan kembali.</p>
+  </div>
+</section>
+
+<!-- ============================== BAB 3 ============================== -->
+<section class="chapter" id="bab3">
+  <div class="chapter-head">
+    <div class="kicker">Bab 3</div>
+    <h1>3. Membangun Image Klaster</h1>
+    <p class="lead">Dari Ubuntu kosong menjadi image yang berisi Java 17, Hadoop 3.5.0, dan konfigurasi klaster.</p>
+  </div>
+
+  <p>Image <code>hadoop-lab:3.5.0</code> dipakai oleh ketiga node. Dengan satu image, versi Java, versi Hadoop, konfigurasi, dan struktur direktori dijamin identik; perbedaan antar-node hanya pada daemon yang dijalankan. Image dibangun sekali pada 17 Oktober 2026 pukul 13:31 WIB dan berukuran 3,69 GB (Bukti 02).</p>
+
+  <h2>3.1 Base image dan paket sistem</h2>
+  <p>Base image adalah <code>ubuntu:24.04</code>. Ubuntu 24.04 menyediakan OpenJDK 17 di repositori resminya, sehingga tidak perlu menambahkan PPA pihak ketiga. Paket yang dipasang sengaja dibatasi pada kebutuhan operasional: JDK headless, alat unduh, editor, utilitas proses dan jaringan. Tidak ada desktop environment, browser, atau server web tambahan.</p>
+
+  <table class="tight">
+    <thead><tr><th style="width:34%">Kelompok</th><th>Paket</th><th style="width:26%">Alasan</th></tr></thead>
+    <tbody>
+      <tr><td>Java</td><td><code>openjdk-17-jdk-headless</code></td><td>Menjalankan Hadoop dan <code>javac</code> untuk mendeteksi <code>JAVA_HOME</code></td></tr>
+      <tr><td>Unduh dan arsip</td><td><code>curl</code>, <code>wget</code>, <code>rsync</code></td><td>Mengambil dan menyalin berkas</td></tr>
+      <tr><td>Editor dan inspeksi</td><td><code>nano</code>, <code>less</code></td><td>Mengubah dan membaca konfigurasi</td></tr>
+      <tr><td>Proses</td><td><code>procps</code></td><td>Menyediakan <code>ps</code> dan <code>jps</code> membaca proses Java</td></tr>
+      <tr><td>Jaringan</td><td><code>iproute2</code>, <code>iputils-ping</code>, <code>net-tools</code></td><td>Memeriksa alamat, rute, dan konektivitas</td></tr>
+      <tr><td>Sertifikat</td><td><code>ca-certificates</code></td><td>Verifikasi TLS saat mengunduh</td></tr>
+    </tbody>
+  </table>
+
+  <p>Setelah paket dipasang, dibuat pengguna non-root <code>master</code> dengan home <code>/home/master</code>. Hadoop tidak dijalankan sebagai <code>root</code>: direktori data dan log dimiliki pengguna ini, sehingga kepemilikan berkas konsisten dan risiko operasional berkurang.</p>
+
+  <h2>3.2 Mengunduh Hadoop dan memverifikasi SHA-512</h2>
+  <p>Arsip <code>hadoop-3.5.0.tar.gz</code> ditempatkan di folder <code>dist/</code> pada konteks build. Sebelum diekstrak, checksum-nya diuji terhadap nilai yang ditetapkan sebagai <code>ARG</code> di Dockerfile. Perintah <code>sha512sum -c -</code> membaca daftar “checksum nama-berkas” dari stdin dan mengembalikan status bukan-nol bila berkas tidak cocok; karena dirangkai dengan <code>&amp;&amp;</code>, build berhenti sebelum ekstraksi bila verifikasi gagal.</p>
+
+  <pre><code>ARG HADOOP_SHA512=04ab94496cc00c8b7a28d03f6308eff8d2a4e7f37a9da5e8e086e4d6fc990e7a94d661908f6a6136039536efb362614b8aecdef185b5fb8ed588f0b152c7aa16
+COPY dist/hadoop-3.5.0.tar.gz /tmp/hadoop-3.5.0.tar.gz
+RUN echo "$HADOOP_SHA512  /tmp/hadoop-3.5.0.tar.gz" | sha512sum -c - \
+    && tar -xzf /tmp/hadoop-3.5.0.tar.gz -C /opt \
+    && ln -sfnT /opt/hadoop-3.5.0 /opt/hadoop \
+    && rm -f /tmp/hadoop-3.5.0.tar.gz</code></pre>
+
+  <p>Nilai checksum di atas juga dapat dibaca dari riwayat layer image, karena buildkit menyimpan argumen build dan perintahnya. Bukti 03 menampilkan keduanya: nilai <code>ARG</code> dan perintah <code>sha512sum -c -</code> yang berhasil pada saat build. Arsip asli dihapus dari image setelah ekstraksi, sehingga verifikasi ulang terhadap arsip tidak lagi mungkin dilakukan dari dalam container; yang tersedia adalah catatan build dan checksum instalasi Hadoop yang dicetak oleh <code>hadoop version</code>.</p>
+
+  <div class="box">
+    <h4>Mengapa checksum penting?</h4>
+    <p>Berkas instalasi besar dan diunduh dari jaringan. Checksum memastikan berkas yang diekstrak adalah berkas yang dimaksud, bukan unduhan terpotong atau berkas yang diubah. Tanpa langkah ini, kegagalan aneh saat menjalankan Hadoop bisa berasal dari arsip yang rusak dan sulit dilacak.</p>
+  </div>
+
+  <h2>3.3 Ekstraksi dan tata letak direktori</h2>
+  <p>Arsip diekstrak ke <code>/opt</code>, lalu dibuat symlink <code>/opt/hadoop</code> menuju <code>/opt/hadoop-3.5.0</code>. Symlink memisahkan “lokasi yang dipakai konfigurasi” dari “nama versi”: bila kelak versi dinaikkan, cukup mengganti symlink tanpa mengubah seluruh variabel lingkungan. Berkas arsip dihapus setelah ekstraksi agar image tidak menyimpan salinan 700 MB-an yang tidak terpakai.</p>
+
+  <table class="tight">
+    <thead><tr><th style="width:34%">Path</th><th>Isi</th><th style="width:20%">Pemilik</th></tr></thead>
+    <tbody>
+      <tr><td><code>/opt/hadoop-3.5.0</code></td><td>Distribusi Hadoop hasil ekstraksi</td><td><code>root</code></td></tr>
+      <tr><td><code>/opt/hadoop</code></td><td>Symlink ke direktori versi</td><td><code>root</code></td></tr>
+      <tr><td><code>/var/lib/hadoop/tmp</code></td><td>Direktori sementara Hadoop</td><td><code>master</code></td></tr>
+      <tr><td><code>/var/lib/hadoop/hdfs/namenode</code></td><td>Metadata namespace (fsimage, edits, VERSION)</td><td><code>master</code></td></tr>
+      <tr><td><code>/var/lib/hadoop/hdfs/datanode</code></td><td>Blok dan metadata blok DataNode</td><td><code>master</code></td></tr>
+      <tr><td><code>/var/lib/hadoop/pids</code></td><td>Berkas PID daemon</td><td><code>master</code></td></tr>
+      <tr><td><code>/var/log/hadoop</code></td><td>Log daemon</td><td><code>master</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>Pemisahan ini penting saat diagnosis. Metadata NameNode, blok DataNode, log, dan PID berada di direktori berbeda; menghapus log tidak menghapus data, dan menghentikan daemon tidak menghapus metadata. Pada klaster ini seluruh direktori berada di dalam container, sehingga bertahan selama container tidak dihapus.</p>
+
+  <h2>3.4 Variabel lingkungan</h2>
+  <p>Blok <code>.bashrc</code> yang dipasang ke <code>/home/master/.bashrc</code> dan <code>.profile</code> menetapkan <code>JAVA_HOME</code>, <code>HADOOP_HOME</code>, <code>HADOOP_CONF_DIR</code>, direktori log, direktori PID, dan <code>PATH</code>. Nilai <code>JAVA_HOME</code> tidak ditulis manual; Dockerfile mendeteksinya dari lokasi <code>javac</code>, lalu menyisipkannya ke blok tersebut dan ke <code>hadoop-env.sh</code>. Cara ini menghindari path Java yang salah ketika versi paket berubah.</p>
+
+  <pre><code>export JAVA_HOME=@JAVA_HOME@
+export HADOOP_HOME=/opt/hadoop
+export HADOOP_CONF_DIR=$HADOOP_HOME/etc/hadoop
+export HADOOP_COMMON_HOME=$HADOOP_HOME
+export HADOOP_HDFS_HOME=$HADOOP_HOME
+export HADOOP_YARN_HOME=$HADOOP_HOME
+export HADOOP_MAPRED_HOME=$HADOOP_HOME
+export HADOOP_LOG_DIR=/var/log/hadoop
+export HADOOP_PID_DIR=/var/lib/hadoop/pids
+export PATH=$PATH:$HADOOP_HOME/bin:$HADOOP_HOME/sbin</code></pre>
+
+  <p>Pada akhir build, perintah <code>su - master -c "hadoop version"</code> dijalankan. Langkah ini berfungsi sebagai uji asap: bila <code>JAVA_HOME</code> salah atau ekstraksi tidak lengkap, build gagal di sini, bukan saat klaster mulai dinyalakan.</p>
+
+  <h2>3.5 Build dan hasil image</h2>
+  <p>Build dijalankan dari direktori yang berisi <code>Dockerfile</code>, <code>configs/</code>, dan <code>dist/hadoop-3.5.0.tar.gz</code>:</p>
+  <pre><code>docker build -t hadoop-lab:3.5.0 .
+docker images hadoop-lab</code></pre>
+
+  <table class="tight">
+    <thead><tr><th style="width:30%">Atribut</th><th>Nilai</th><th style="width:24%">Bukti</th></tr></thead>
+    <tbody>
+      <tr><td>Nama dan tag</td><td><code>hadoop-lab:3.5.0</code></td><td>Bukti 02</td></tr>
+      <tr><td>Image ID</td><td><code>sha256:1cd4e2555e54…2ca828</code></td><td>Bukti 02</td></tr>
+      <tr><td>Ukuran</td><td>3,69 GB</td><td>Bukti 02</td></tr>
+      <tr><td>Waktu build</td><td>17 Oktober 2026, 13:31 WIB</td><td>Bukti 02</td></tr>
+      <tr><td>Perintah default</td><td><code>sleep infinity</code></td><td>Riwayat image</td></tr>
+    </tbody>
+  </table>
+
+  <p>Perintah default <code>sleep infinity</code> membuat container tetap hidup tanpa menjalankan daemon Hadoop. Daemon dinyalakan terpisah agar urutan start dapat dikendalikan dan <code>jps</code> dapat memeriksa proses satu per satu. Ini berbeda dari image yang otomatis menjalankan semua layanan; pendekatan manual lebih cocok untuk laboratorium karena setiap langkah dapat diverifikasi.</p>
+
+  <div class="box info">
+    <h4>Catatan tentang peringatan NativeCodeLoader</h4>
+    <p>Saat perintah Hadoop dijalankan, muncul <code>WARN util.NativeCodeLoader: Unable to load native-hadoop library…</code>. Peringatan ini berarti pustaka native opsional tidak tersedia untuk arsitektur container, sehingga Hadoop memakai implementasi Java. Fungsionalitas HDFS, YARN, dan MapReduce tidak terganggu; peringatan yang sama muncul pada semua keluaran dan bukan tanda kegagalan.</p>
+  </div>
+</section>
+
+<!-- ============================== BAB 4 ============================== -->
+<section class="chapter" id="bab4">
+  <div class="chapter-head">
+    <div class="kicker">Bab 4</div>
+    <h1>4. Jaringan dan Resolusi Nama</h1>
+    <p class="lead">Mengapa Hadoop memanggil nama, bukan hanya alamat IP, dan bagaimana ketiga node saling menemukan.</p>
+  </div>
+
+  <h2>4.1 Jaringan bridge privat</h2>
+  <p>Ketiga container berada pada jaringan bridge bernama <code>hadoop-net</code> dengan subnet <code>192.168.77.0/24</code>. Jaringan ini privat: container dapat saling berkomunikasi lewat alamat dan hostname, tetapi jaringan rumah tidak otomatis dapat menjangkau alamat tersebut. Untuk browser di host, port dashboard dipublikasikan ke <code>127.0.0.1</code>.</p>
+
+  <pre><code>docker network create \
+  --driver bridge \
+  --subnet 192.168.77.0/24 \
+  hadoop-net</code></pre>
+
+  <p>Alamat diberikan eksplisit: <code>.10</code> untuk master, <code>.11</code> dan <code>.12</code> untuk worker. Dengan alamat tetap, konfigurasi <code>fs.defaultFS</code>, <code>yarn.resourcemanager.hostname</code>, dan <code>/etc/hosts</code> tidak berubah ketika container dihentikan dan dijalankan kembali. Docker DNS internal juga mendaftarkan nama container, sehingga <code>ping datanode1</code> dari master berhasil tanpa entri tambahan; entri <code>/etc/hosts</code> tetap ditulis agar resolusi tidak bergantung pada satu mekanisme.</p>
+
+  <h2>4.2 Hostname dan berkas hosts</h2>
+  <p>Setiap container diberi hostname yang sama dengan nama node. Berkas <code>/etc/hosts</code> di master memuat pemetaan ketiga nama ke alamatnya:</p>
+
+  <pre><code>192.168.77.10  master
+192.168.77.11  datanode1
+192.168.77.12  datanode2</code></pre>
+
+  <p>Hadoop memakai nama pada banyak tempat: URI <code>hdfs://master:9000</code>, alamat ResourceManager, alamat JobHistory, dan laporan DataNode. Bila nama tidak konsisten—misalnya konfigurasi memakai <code>master</code> tetapi <code>/etc/hosts</code> hanya memuat <code>localhost</code>—proses dapat gagal menghubungi layanan meskipun alamat IP-nya benar. Karena itu pengujian resolusi dilakukan sebelum daemon dinyalakan.</p>
+
+  <h2>4.3 Publikasi port ke host</h2>
+  <p>Port dashboard dan port DataNode/NodeManager dipublikasikan ke <code>127.0.0.1</code>, bukan ke semua antarmuka. Tujuannya agar layanan lab tidak terbuka ke jaringan rumah. Tabel berikut menunjukkan pemetaan yang diperiksa dari konfigurasi container (Bukti 05).</p>
+
+  <table class="tight">
+    <thead><tr><th style="width:18%">Node</th><th style="width:16%">Port container</th><th style="width:18%">Port host</th><th>Layanan</th></tr></thead>
+    <tbody>
+      <tr><td>master</td><td>9870</td><td>127.0.0.1:9870</td><td>NameNode web UI</td></tr>
+      <tr><td>master</td><td>8088</td><td>127.0.0.1:8088</td><td>ResourceManager web UI</td></tr>
+      <tr><td>master</td><td>19888</td><td>127.0.0.1:19888</td><td>JobHistoryServer web UI</td></tr>
+      <tr><td>datanode1</td><td>9864</td><td>127.0.0.1:9864</td><td>DataNode web UI</td></tr>
+      <tr><td>datanode1</td><td>8042</td><td>127.0.0.1:8042</td><td>NodeManager web UI</td></tr>
+      <tr><td>datanode2</td><td>9864</td><td>127.0.0.1:9865</td><td>DataNode web UI (port host berbeda)</td></tr>
+      <tr><td>datanode2</td><td>8042</td><td>127.0.0.1:8043</td><td>NodeManager web UI (port host berbeda)</td></tr>
+    </tbody>
+  </table>
+
+  <p>Dua worker memakai port container yang sama, tetapi port host yang berbeda karena satu host tidak dapat memakai port yang sama dua kali. Ini hanya berlaku untuk akses dari host; di dalam jaringan <code>hadoop-net</code>, setiap container tetap memakai port standarnya.</p>
+
+  <h2>4.4 Uji konektivitas dan resolusi</h2>
+  <p>Pengujian dilakukan dari master ke kedua worker, lalu diulang dari worker ke master. Keluaran lengkap ada pada Bukti 04; ringkasnya:</p>
+
+  <pre><code>$ hostname -I
+192.168.77.10
+
+$ ping -c 1 datanode1
+64 bytes from 192.168.77.11: icmp_seq=0 ttl=64 time=0.08 ms
+
+$ getent hosts master datanode1 datanode2
+192.168.77.10   master
+192.168.77.11   datanode1
+192.168.77.12   datanode2</code></pre>
+
+  <p><code>getent hosts</code> dipakai, bukan hanya <code>ping</code>, karena perintah itu membaca mekanisme resolusi yang sama dengan yang dipakai aplikasi (berkas hosts dan DNS). Keberhasilan <code>ping</code> saja tidak membuktikan bahwa nama dapat diresolusikan oleh proses Java; <code>getent</code> lebih dekat dengan kebutuhan Hadoop.</p>
+
+  <div class="box warn">
+    <h4>Kesalahan yang sering terjadi</h4>
+    <p>Mengganti alamat IP di konfigurasi tetapi lupa memperbarui <code>/etc/hosts</code>; memberi dua container alamat yang sama; atau memakai <code>localhost</code> pada konfigurasi master sehingga worker mencari NameNode di dalam dirinya sendiri. Ketiganya menghasilkan gejala “Connection refused” yang tidak selalu menunjuk ke jaringan—bisa juga ke daemon yang belum siap.</p>
+  </div>
+
+  <div class="box info">
+    <h4>Mengapa 192.168.77.x tidak dibuka langsung dari browser Windows?</h4>
+    <p>Alamat itu hidup di dalam jaringan bridge Docker pada host macOS. Browser di mesin lain tidak memiliki rute ke subnet tersebut. Akses dashboard karena itu melalui port yang dipublikasikan ke <code>127.0.0.1</code> di host, atau melalui penerusan port bila host diakses dari luar.</p>
+  </div>
+</section>
+
+<!-- ============================== BAB 5 ============================== -->
+<section class="chapter" id="bab5">
+  <div class="chapter-head">
+    <div class="kicker">Bab 5</div>
+    <h1>5. Konfigurasi Hadoop</h1>
+    <p class="lead">Empat berkas XML dan satu daftar worker yang menentukan perilaku seluruh klaster.</p>
+  </div>
+
+  <p>Konfigurasi Hadoop tersebar di beberapa berkas dengan tanggung jawab yang berbeda. <code>core-site.xml</code> menentukan filesystem default; <code>hdfs-site.xml</code> mengatur metadata, blok, dan replikasi; <code>yarn-site.xml</code> mengatur ResourceManager dan NodeManager; <code>mapred-site.xml</code> menentukan bahwa MapReduce berjalan di YARN dan di mana riwayat job disimpan; <code>workers</code> memberi tahu skrip start di master node mana yang harus dihubungi. Berkas yang sama dipasang ke ketiga container agar tidak ada perbedaan konfigurasi antar-node.</p>
+
+  <p>Seluruh isi berkas ada pada Lampiran A. Bagian ini membahas nilai yang paling menentukan dan alasan pemilihannya.</p>
+
+  <h2>5.1 core-site.xml — alamat filesystem</h2>
+  <table class="tight">
+    <thead><tr><th style="width:34%">Properti</th><th style="width:36%">Nilai</th><th>Makna</th></tr></thead>
+    <tbody>
+      <tr><td><code>fs.defaultFS</code></td><td><code>hdfs://master:9000</code></td><td>Semua path tanpa skema dianggap berada di HDFS dan diarahkan ke NameNode <code>master</code> port 9000</td></tr>
+      <tr><td><code>hadoop.tmp.dir</code></td><td><code>/var/lib/hadoop/tmp</code></td><td>Direktori sementara untuk berkas kerja Hadoop</td></tr>
+    </tbody>
+  </table>
+
+  <p>URI <code>hdfs://master:9000</code> terdiri dari skema, host, dan port. Skema <code>hdfs</code> membedakannya dari <code>file://</code>; host harus dapat diresolusikan oleh setiap node; port 9000 adalah port RPC NameNode, berbeda dari port web 9870. Kesalahan umum adalah menulis <code>hdfs://master:9870</code>—port web bukan port RPC, sehingga klien tidak akan pernah terhubung.</p>
+
+  <h2>5.2 hdfs-site.xml — metadata, blok, dan replikasi</h2>
+  <table class="tight">
+    <thead><tr><th style="width:38%">Properti</th><th style="width:30%">Nilai</th><th>Alasan</th></tr></thead>
+    <tbody>
+      <tr><td><code>dfs.replication</code></td><td><code>2</code></td><td>Jumlah worker sehat ada dua; replikasi 3 akan menyisakan blok under-replicated</td></tr>
+      <tr><td><code>dfs.namenode.name.dir</code></td><td><code>file:///var/lib/hadoop/hdfs/namenode</code></td><td>Lokasi fsimage, edits, dan VERSION</td></tr>
+      <tr><td><code>dfs.datanode.data.dir</code></td><td><code>file:///var/lib/hadoop/hdfs/datanode</code></td><td>Lokasi blok dan metadata blok</td></tr>
+      <tr><td><code>dfs.namenode.http-address</code></td><td><code>master:9870</code></td><td>Alamat web UI NameNode</td></tr>
+      <tr><td><code>dfs.namenode.http-bind-host</code></td><td><code>0.0.0.0</code></td><td>Mendengarkan di semua antarmuka container agar port dapat dipublikasikan</td></tr>
+      <tr><td><code>dfs.namenode.secondary.http-address</code></td><td><code>master:9868</code></td><td>Web UI SecondaryNameNode</td></tr>
+    </tbody>
+  </table>
+
+  <p>Faktor replikasi 2 adalah keputusan yang dipaksa oleh topologi: dengan hanya dua DataNode, salinan ketiga tidak memiliki tempat. Bila <code>dfs.replication</code> disetel 3, NameNode akan terus melaporkan blok under-replicated meskipun klaster sehat—bukan karena ada kerusakan, tetapi karena permintaan tidak dapat dipenuhi. Sebaliknya, replikasi 2 berarti setiap blok memiliki satu salinan cadangan; bila satu worker mati, data masih dapat dibaca, tetapi tidak ada redundansi tambahan sampai worker itu hidup lagi.</p>
+
+  <div class="box warn">
+    <h4>Replikasi bukan backup</h4>
+    <p>Dua replika pada dua container di satu host melindungi dari kegagalan satu proses DataNode, bukan dari kegagalan host atau disk fisik. Backup tetap membutuhkan salinan di media atau host lain. Bagian ini dibahas lagi pada Bab 10.</p>
+  </div>
+
+  <h2>5.3 yarn-site.xml — sumber daya dan shuffle</h2>
+  <table class="tight">
+    <thead><tr><th style="width:42%">Properti</th><th style="width:24%">Nilai</th><th>Alasan</th></tr></thead>
+    <tbody>
+      <tr><td><code>yarn.resourcemanager.hostname</code></td><td><code>master</code></td><td>Semua NodeManager mendaftar ke ResourceManager yang sama</td></tr>
+      <tr><td><code>yarn.resourcemanager.webapp.address</code></td><td><code>master:8088</code></td><td>Alamat web UI YARN</td></tr>
+      <tr><td><code>yarn.nodemanager.aux-services</code></td><td><code>mapreduce_shuffle</code></td><td>Layanan shuffle yang dibutuhkan Reduce task</td></tr>
+      <tr><td><code>yarn.nodemanager.resource.memory-mb</code></td><td><code>2048</code></td><td>Setiap worker menyediakan 2 GiB untuk container YARN</td></tr>
+      <tr><td><code>yarn.nodemanager.resource.cpu-vcores</code></td><td><code>2</code></td><td>Dua vcore logis per worker</td></tr>
+      <tr><td><code>yarn.scheduler.minimum-allocation-mb</code></td><td><code>256</code></td><td>Satuan alokasi terkecil</td></tr>
+      <tr><td><code>yarn.scheduler.maximum-allocation-mb</code></td><td><code>2048</code></td><td>Batas satu container</td></tr>
+    </tbody>
+  </table>
+
+  <p>Dengan dua worker, total memori YARN adalah 4 GiB. Aplikasi WordCount memakai ApplicationMaster 512 MB, map 512 MB, dan reduce 512 MB. Alokasi itu muat dalam kapasitas total, tetapi tidak muat bila map dan reduce dijalankan bersamaan di satu worker yang hanya menyediakan 2 GiB bersama ApplicationMaster. Pada dataset kecil, container biasanya selesai cepat sehingga penjadwal dapat memakai kembali slot; pada dataset besar, konfigurasi memori perlu dinaikkan atau worker ditambah.</p>
+
+  <h2>5.4 mapred-site.xml — MapReduce di atas YARN</h2>
+  <table class="tight">
+    <thead><tr><th style="width:40%">Properti</th><th style="width:30%">Nilai</th><th>Alasan</th></tr></thead>
+    <tbody>
+      <tr><td><code>mapreduce.framework.name</code></td><td><code>yarn</code></td><td>MapReduce dijalankan sebagai aplikasi YARN, bukan mode lokal</td></tr>
+      <tr><td><code>mapreduce.application.classpath</code></td><td><code>$HADOOP_HOME/share/hadoop/mapreduce/*:…/lib/*</code></td><td>Kelas MapReduce tersedia di container tugas</td></tr>
+      <tr><td><code>mapreduce.map.memory.mb</code></td><td><code>512</code></td><td>Batas memori container map</td></tr>
+      <tr><td><code>mapreduce.reduce.memory.mb</code></td><td><code>512</code></td><td>Batas memori container reduce</td></tr>
+      <tr><td><code>mapreduce.map.java.opts</code></td><td><code>-Xmx384m</code></td><td>Heap JVM di bawah batas container</td></tr>
+      <tr><td><code>mapreduce.reduce.java.opts</code></td><td><code>-Xmx384m</code></td><td>Heap JVM di bawah batas container</td></tr>
+      <tr><td><code>yarn.app.mapreduce.am.resource.mb</code></td><td><code>512</code></td><td>Memori ApplicationMaster</td></tr>
+      <tr><td><code>mapreduce.jobhistory.address</code></td><td><code>master:10020</code></td><td>Alamat RPC JobHistoryServer</td></tr>
+      <tr><td><code>mapreduce.jobhistory.webapp.address</code></td><td><code>master:19888</code></td><td>Alamat web JobHistoryServer</td></tr>
+    </tbody>
+  </table>
+
+  <p>Nilai heap <code>-Xmx384m</code> sengaja lebih kecil dari batas container 512 MB. Selisih itu memberi ruang untuk metaspace, stack, dan overhead JVM. Bila heap disetel sama dengan batas container, proses dapat dibunuh oleh NodeManager karena melebihi memori fisik container meskipun secara logis “masih di dalam batas”.</p>
+
+  <h2>5.5 workers — daftar node yang dihubungi</h2>
+  <p>Berkas <code>workers</code> berisi dua baris:</p>
+  <pre><code>datanode1
+datanode2</code></pre>
+  <p>Skrip <code>start-dfs.sh</code> dan <code>start-yarn.sh</code> membaca daftar ini untuk menjalankan daemon di worker melalui SSH. Pada klaster ini daemon worker dinyalakan langsung di dalam container masing-masing, sehingga berkas <code>workers</code> berfungsi sebagai dokumentasi topologi dan tetap konsisten dengan konfigurasi. Bila kelak worker ditambah, berkas ini dan <code>/etc/hosts</code> harus diperbarui bersama.</p>
+
+  <h2>5.6 Konsistensi konfigurasi</h2>
+  <p>Konfigurasi yang “benar di satu node” belum tentu benar untuk klaster. Tiga hal yang harus konsisten: nama host di semua berkas XML harus dapat diresolusikan dari semua node; direktori data harus ada dan dapat ditulis oleh pengguna yang menjalankan daemon; dan nilai memori YARN harus lebih besar dari total kebutuhan container yang diizinkan. Pada klaster ini ketiganya diperiksa sebelum start: <code>getent hosts</code>, kepemilikan direktori, dan perhitungan memori pada tabel di atas.</p>
+
+  <div class="box">
+    <h4>Urutan membaca konfigurasi saat ada masalah</h4>
+    <p>Mulai dari <code>core-site.xml</code> (apakah klien menuju NameNode yang benar), lalu <code>hdfs-site.xml</code> (apakah direktori dan replikasi masuk akal), lalu <code>yarn-site.xml</code> (apakah NodeManager mendaftar), terakhir <code>mapred-site.xml</code> (apakah aplikasi menemukan JobHistory dan classpath). Membalik urutan ini sering menghasilkan perubahan acak yang tidak menyelesaikan akar masalah.</p>
+  </div>
+</section>
+
+<!-- ============================== BAB 6 ============================== -->
+<section class="chapter" id="bab6">
+  <div class="chapter-head">
+    <div class="kicker">Bab 6</div>
+    <h1>6. Menjalankan Layanan</h1>
+    <p class="lead">Format sekali, start berurutan, dan buktikan setiap proses sebelum lanjut.</p>
+  </div>
+
+  <h2>6.1 Format NameNode — hanya sekali untuk klaster baru</h2>
+  <p>Format NameNode membuat struktur metadata awal di <code>/var/lib/hadoop/hdfs/namenode</code>: <code>fsimage</code>, <code>edits</code>, dan berkas <code>VERSION</code> yang memuat <code>namespaceID</code>, <code>clusterID</code>, serta <code>blockpoolID</code>. Perintah yang dijalankan pada 17 Oktober 2026 adalah:</p>
+
+  <pre><code>hdfs namenode -format -clusterId CID-hadoop-lab-2026</code></pre>
+
+  <p><code>-clusterId</code> memberi nama yang dapat dikenali pada metadata, sehingga dashboard menampilkan <code>CID-hadoop-lab-2026</code>, bukan ID acak. Format <strong>tidak boleh diulang</strong> pada klaster yang sudah berisi data: perintah ini membuat metadata baru dan dapat membuat blok lama tidak dikenali. Pada laporan ini format hanya terjadi sekali; pemulihan setelah host mati tidak memformat ulang, melainkan memakai metadata yang sudah ada.</p>
+
+  <div class="box warn">
+    <h4>Jangan format untuk “memperbaiki” klaster</h4>
+    <p>Gejala seperti DataNode tidak muncul atau dashboard kosong hampir selalu berasal dari daemon yang belum siap, alamat yang salah, atau metadata yang tidak cocok—bukan alasan untuk memformat ulang. Format ulang menghapus namespace dan membuat data lama tampak hilang. Periksa log dan <code>jps</code> terlebih dahulu.</p>
+  </div>
+
+  <h2>6.2 Menjalankan daemon master</h2>
+  <p>Di master, empat daemon dinyalakan dengan urutan: NameNode, SecondaryNameNode, ResourceManager, lalu JobHistoryServer. NameNode lebih dulu karena HDFS harus siap sebelum YARN menulis apa pun; ResourceManager menyusul karena NodeManager akan mendaftar kepadanya; JobHistoryServer dinyalakan terakhir karena melayani riwayat job, bukan jalannya job.</p>
+
+  <pre><code>hdfs --daemon start namenode
+hdfs --daemon start secondarynamenode
+yarn --daemon start resourcemanager
+mapred --daemon start historyserver</code></pre>
+
+  <p>Perintah <code>--daemon start</code> menjalankan proses di latar belakang dan menulis PID ke <code>/var/lib/hadoop/pids</code>. Perintah ini tidak menunggu layanan benar-benar siap; karena itu pemeriksaan <code>jps</code> saja tidak cukup. NameNode baru siap setelah keluar dari safe mode, dan ResourceManager baru menerima NodeManager setelah web service-nya aktif.</p>
+
+  <h2>6.3 Menjalankan daemon worker</h2>
+  <p>Di setiap worker, DataNode dinyalakan lebih dulu, lalu NodeManager. DataNode mendaftar ke NameNode dan mengirim block report; NodeManager mendaftar ke ResourceManager dan melaporkan kapasitas memori serta vcore.</p>
+
+  <pre><code># di datanode1 dan datanode2
+hdfs --daemon start datanode
+yarn --daemon start nodemanager</code></pre>
+
+  <p>Karena container tidak menjalankan SSH server, daemon worker tidak dinyalakan melalui <code>start-dfs.sh</code> dari master, melainkan dengan <code>docker exec</code> ke masing-masing container. Perbedaan ini murni cara masuk ke node; proses Hadoop yang dijalankan tetap sama.</p>
+
+  <h2>6.4 Bukti proses dengan jps</h2>
+  <p><code>jps</code> membaca daftar proses Java milik pengguna yang menjalankan perintah. Keluaran berikut diambil setelah semua daemon dinyalakan (Bukti 06):</p>
+
+  <table class="tight">
+    <thead><tr><th style="width:20%">Node</th><th>Proses Java</th><th style="width:18%">Jumlah</th></tr></thead>
+    <tbody>
+      <tr><td><strong>master</strong></td><td><code>NameNode</code>, <code>SecondaryNameNode</code>, <code>ResourceManager</code>, <code>JobHistoryServer</code></td><td class="center">4</td></tr>
+      <tr><td><strong>datanode1</strong></td><td><code>DataNode</code>, <code>NodeManager</code></td><td class="center">2</td></tr>
+      <tr><td><strong>datanode2</strong></td><td><code>DataNode</code>, <code>NodeManager</code></td><td class="center">2</td></tr>
+      <tr><td><strong>Total</strong></td><td>—</td><td class="center"><strong>8</strong></td></tr>
+    </tbody>
+  </table>
+
+  <p>Angka ini menjadi dasar klaim “delapan daemon berjalan” pada Ringkasan Eksekutif. <code>jps</code> tidak menampilkan <code>Jps</code> itu sendiri karena proses pemeriksa disaring dari keluaran. Bila salah satu proses tidak muncul, langkah berikutnya adalah membaca log di <code>/var/log/hadoop</code>, bukan menyalakan ulang semua daemon secara serentak.</p>
+
+  <h2>6.5 Ketergantungan yang tidak terlihat</h2>
+  <p>Urutan start bukan sekadar kebiasaan. NameNode yang belum siap membuat DataNode gagal mendaftar dan mengulang; ResourceManager yang belum siap membuat NodeManager kehilangan tujuan; JobHistoryServer yang belum siap membuat job tetap berjalan tetapi riwayatnya tidak dapat dibuka. Pada pemeriksaan kali ini, setelah start dan jeda singkat, seluruh proses muncul dan kedua worker berhasil mendaftar. Bila salah satu gagal, urutan diagnosis yang dipakai adalah: <code>jps</code> → log daemon → <code>ss -ltnp</code> untuk port → <code>getent hosts</code> untuk nama → baru konfigurasi.</p>
+
+  <div class="box info">
+    <h4>Start setelah host hidup kembali</h4>
+    <p>Container tidak otomatis menjalankan daemon Hadoop karena perintah default-nya <code>sleep infinity</code>. Setelah <code>colima start</code> dan container hidup, daemon harus dinyalakan ulang dengan urutan yang sama. Data HDFS tidak hilang karena metadata dan blok tersimpan di disk container, bukan di memori proses.</p>
+  </div>
+</section>
+
+<!-- ============================== BAB 7 ============================== -->
+<section class="chapter" id="bab7">
+  <div class="chapter-head">
+    <div class="kicker">Bab 7</div>
+    <h1>7. Verifikasi HDFS dan YARN</h1>
+    <p class="lead">Tiga lapis bukti: proses, protokol layanan, dan dashboard—lengkap dengan tangkapan layar.</p>
+  </div>
+
+  <h2>7.1 Tiga lapis yang tidak saling menggantikan</h2>
+  <p>Proses yang hidup belum tentu melayani permintaan; dashboard yang terbuka belum tentu menunjukkan node yang terdaftar. Karena itu verifikasi dilakukan berlapis. Lapis pertama memastikan daemon ada; lapis kedua memastikan protokol Hadoop menjawab dan metadata konsisten; lapis ketiga memastikan antarmuka web menampilkan keadaan yang sama dengan jawaban protokol.</p>
+
+  <table class="tight">
+    <thead><tr><th style="width:20%">Lapis</th><th style="width:32%">Alat</th><th>Yang dibuktikan</th><th style="width:16%">Bukti</th></tr></thead>
+    <tbody>
+      <tr><td>Proses</td><td><code>jps</code>, <code>docker ps</code></td><td>Daemon dan container hidup</td><td>05, 06</td></tr>
+      <tr><td>Protokol</td><td><code>dfsadmin</code>, <code>yarn node</code>, <code>fsck</code></td><td>NameNode/YARN menjawab; blok dan replika konsisten</td><td>07, 08, 10</td></tr>
+      <tr><td>Antarmuka</td><td>NameNode UI, YARN UI, JobHistory UI</td><td>Keadaan yang dilihat manusia sama dengan keadaan layanan</td><td>Gambar 1–5</td></tr>
+    </tbody>
+  </table>
+
+  <h2>7.2 HDFS: safe mode dan laporan DataNode</h2>
+  <p>NameNode keluar dari safe mode setelah menerima block report dari DataNode. Selama safe mode aktif, perubahan namespace dibatasi. Pada pemeriksaan 9 November 2026, safe mode sudah <strong>OFF</strong> dan laporan HDFS menunjukkan dua DataNode hidup:</p>
+
+  <pre><code>$ hdfs dfsadmin -safemode get
+Safe mode is OFF
+
+$ hdfs dfsadmin -report
+Configured Capacity: 52479598592 (48.88 GB)
+DFS Used: 1491526 (1.42 MB)
+DFS Remaining: 37861933056 (35.26 GB)
+Under replicated blocks: 0
+Missing blocks: 0
+Live datanodes (2):
+  datanode1  192.168.77.11  Capacity 24.44 GB  Blocks 7
+  datanode2  192.168.77.12  Capacity 24.44 GB  Blocks 7</code></pre>
+
+  <p>Angka “7 blok” pada masing-masing DataNode adalah jumlah blok replika yang disimpan, bukan jumlah berkas. Satu berkas kecil dengan satu blok dan replikasi 2 menghasilkan dua salinan blok, satu di setiap DataNode. Total kapasitas 48,88 GB berasal dari dua kali 24,44 GB; kapasitas terpakai 1,42 MB termasuk metadata dan output WordCount.</p>
+
+  <h2>7.3 Dashboard NameNode</h2>
+  <figure id="fig1">
+    <img src="img/01-namenode.png" alt="Dashboard NameNode Hadoop">
+    <figcaption><b>Gambar 1 — Ringkasan NameNode, 9 November 2026 pukul 13:50 WIB.</b> NameNode dijalankan ulang pada tanggal verifikasi, tetapi <em>Cluster ID</em> <code>CID-hadoop-lab-2026</code> dan <em>Block Pool ID</em> <code>BP-1962775095-192.168.77.10-1792218768665</code> tetap berasal dari instalasi 17 Oktober. Tampak 7 blok, 2 live node, dan safe mode off. Tanggal “Started” adalah waktu proses dinyalakan, bukan tanggal instalasi.</figcaption>
+  </figure>
+
+  <p>Tangkapan layar ini memperlihatkan dua hal yang tidak terlihat dari <code>jps</code>: identitas metadata dan jumlah blok. <code>Cluster ID</code> yang tetap membuktikan bahwa NameNode memakai metadata lama, bukan hasil format baru. Bila laporan memformat ulang klaster, ID ini akan berubah dan seluruh blok lama tidak lagi dikenali. Karena itu ID tersebut dicantumkan pada laporan sebagai bukti kontinuitas.</p>
+
+  <h2>7.4 Dashboard DataNode</h2>
+  <figure id="fig2">
+    <img src="img/02-datanode.png" alt="Dashboard DataNode Hadoop">
+    <figcaption><b>Gambar 2 — Dua DataNode berstatus in service.</b> Masing-masing berkapasitas 24,44 GB, menyimpan 7 blok, dan melaporkan versi 3.5.0. Tidak ada node down, decommissioning, atau in maintenance. Histogram menunjukkan kedua node berada pada penggunaan disk yang sangat rendah.</figcaption>
+  </figure>
+
+  <p>Status <em>in service</em> berarti DataNode aktif menerima blok dan mengirim heartbeat. Kolom <em>Last contact</em> yang bernilai 0–1 detik menunjukkan heartbeat masih segar. Kolom <em>Block pool used</em> yang kecil mengonfirmasi bahwa klaster baru dipakai untuk data praktikum, bukan data besar. Yang penting bukan besarnya angka, tetapi konsistensinya dengan laporan <code>dfsadmin</code>: dua node, tujuh blok, kapasitas yang sama.</p>
+
+  <h2>7.5 Dashboard YARN</h2>
+  <figure id="fig3">
+    <img src="img/03-yarn-nodes.png" alt="Dashboard YARN nodes">
+    <figcaption><b>Gambar 3 — Dua NodeManager RUNNING dan satu aplikasi selesai.</b> Total resource 4 GB memori dan 4 vCore berasal dari dua worker. Penghitung <em>Apps Completed</em> bernilai 1 karena job verifikasi 9 November sudah selesai; job lama 17 Oktober tidak dihitung lagi setelah ResourceManager dijalankan ulang, tetapi riwayatnya tetap tersedia di JobHistoryServer (Gambar 4).</figcaption>
+  </figure>
+
+  <p>Dashboard YARN menampilkan sumber daya dari sudut pandang ResourceManager. Dua baris node dengan status <code>RUNNING</code> membuktikan NodeManager berhasil mendaftar. Angka <em>Mem Total</em> 2 GB per node sesuai dengan <code>yarn.nodemanager.resource.memory-mb=2048</code>. Bila NodeManager gagal start, baris ini akan kosong meskipun <code>jps</code> di worker menunjukkan proses lain; itulah sebabnya lapisan protokol dan antarmuka tetap diperlukan.</p>
+
+  <h2>7.6 JobHistory: job lama dan job verifikasi</h2>
+  <p>JobHistoryServer menyimpan riwayat job setelah aplikasi selesai. Berbeda dari halaman ResourceManager yang menampilkan keadaan saat ini, JobHistory dapat menampilkan job yang sudah lama selesai—selama direktori riwayatnya tidak dihapus. Dua tangkapan layar berikut memperlihatkan job dari dua tanggal berbeda.</p>
+
+  <figure id="fig4">
+    <img src="img/04-jobhistory.png" alt="JobHistory job 17 Oktober 2026">
+    <figcaption><b>Gambar 4 — Job WordCount 17 Oktober 2026, <code>job_1792218785363_0001</code>.</b> Status SUCCEEDED, 1 map dan 1 reduce, elapsed 7 detik. ApplicationMaster berjalan di <code>datanode2:8042</code>. Waktu ditampilkan dalam GMT: 06:34 GMT setara 13:34 WIB.</figcaption>
+  </figure>
+
+  <p>Job lama membuktikan bahwa pekerjaan awal benar-benar dieksekusi di YARN, bukan di mode lokal. ID job memuat timestamp ResourceManager saat job diterima; angka <code>1792218785363</code> setara dengan 17 Oktober 2026. Halaman ini dapat dibuka kembali pada 9 November karena riwayat disimpan di disk, bukan di memori ResourceManager.</p>
+
+  <figure id="fig5">
+    <img src="img/05-jobhistory-verifikasi.png" alt="JobHistory job verifikasi 9 November 2026">
+    <figcaption><b>Gambar 5 — Job verifikasi 9 November 2026, <code>job_1794207034395_0001</code>.</b> Status SUCCEEDED, 1 map dan 1 reduce, elapsed 8 detik. ApplicationMaster berjalan di <code>datanode1:8042</code>. Job ini dijalankan untuk membuktikan klaster masih dapat memproses data setelah host dan layanan dihidupkan ulang.</figcaption>
+  </figure>
+
+  <p>Dua job dengan ApplicationMaster di worker berbeda menunjukkan bahwa penjadwal tidak terpaku pada satu node. Perbedaan 7 dan 8 detik tidak dapat dipakai untuk membandingkan performa karena jumlah data sama kecilnya dan waktu didominasi startup JVM serta penjadwalan container. Yang dapat disimpulkan adalah keduanya selesai tanpa kegagalan dan menghasilkan output yang sama.</p>
+
+  <h2>7.7 Kesesuaian dengan lembar bukti panduan</h2>
+  <p>Panduan praktikum memuat sepuluh butir bukti (A–J). Tabel berikut memetakan butir tersebut ke bukti pada laporan ini. Butir B dan sebagian A disesuaikan karena lingkungan container, bukan VM; penyesuaian ditulis terbuka.</p>
+
+  <table class="tight checklist">
+    <thead><tr><th>Butir</th><th>Bukti yang diminta</th><th>Status dan letak</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>Hostname, IP, machine-id unik</td><td>Hostname dan IP unik per container (Bukti 04, 05). <em>machine-id</em> VM tidak berlaku pada container; identitas node ditunjukkan oleh hostname dan container ID.</td></tr>
+      <tr><td>B</td><td>Screenshot tiga VM aktif</td><td>Diganti <code>docker ps</code> tiga container aktif + <code>jps</code> tiap node (Bukti 05, 06).</td></tr>
+      <tr><td>C</td><td>Output ping dan getent hosts</td><td>Bukti 04.</td></tr>
+      <tr><td>D</td><td>Versi Java/Hadoop di tiga node</td><td>Bukti 02 (master dan kedua worker; image sama, diverifikasi ulang per node).</td></tr>
+      <tr><td>E</td><td><code>jps</code> semua node</td><td>Bukti 06; delapan daemon.</td></tr>
+      <tr><td>F</td><td>2 live DataNode, 2 NodeManager RUNNING</td><td>Bukti 07, 08; Gambar 2 dan 3.</td></tr>
+      <tr><td>G</td><td>Web UI NameNode dan ResourceManager</td><td>Gambar 1, 2, dan 3.</td></tr>
+      <tr><td>H</td><td><code>fsck</code> menunjukkan replikasi 2</td><td>Bukti 10; <code>Live_repl=2</code> pada dua alamat DataNode.</td></tr>
+      <tr><td>I</td><td>WordCount SUCCEEDED dan isi output benar</td><td>Bukti 11–13; Gambar 4 dan 5; Bab 8.</td></tr>
+      <tr><td>J</td><td>Refleksi gangguan satu worker</td><td>Bab 10.6.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <h4>Kesimpulan verifikasi</h4>
+    <p>Ketiga lapis sepakat: delapan daemon hidup, dua DataNode terdaftar, dua NodeManager RUNNING, tidak ada blok hilang atau under-replicated, dan dua job WordCount dari dua tanggal berbeda berstatus SUCCEEDED. Tidak ada pemeriksaan yang gagal pada tanggal verifikasi.</p>
+  </div>
+</section>
+
+<!-- ============================== BAB 8 ============================== -->
+<section class="chapter" id="bab8">
+  <div class="chapter-head">
+    <div class="kicker">Bab 8</div>
+    <h1>8. WordCount dari Awal sampai Akhir</h1>
+    <p class="lead">Dari tiga baris teks di HDFS menjadi lima baris hitungan, melewati HDFS, YARN, dan dua worker.</p>
+  </div>
+
+  <h2>8.1 Berkas masukan</h2>
+  <p>Berkas <code>contoh.txt</code> berisi tiga baris dan 66 byte. Isinya sengaja kecil agar fokus pada alur, bukan pada volume:</p>
+
+  <pre><code>hadoop data science
+hadoop virtualbox cluster
+data science hadoop</code></pre>
+
+  <p>Dengan tiga baris tersebut, kata <code>hadoop</code> muncul tiga kali; <code>data</code> dan <code>science</code> masing-masing dua kali; <code>cluster</code> dan <code>virtualbox</code> masing-masing satu kali. Hitungan ini menjadi patokan independen: bila output berbeda, ada kesalahan pada input, proses, atau pembacaan hasil.</p>
+
+  <h2>8.2 Membuat direktori dan mengunggah berkas</h2>
+  <pre><code>hdfs dfs -mkdir -p /user/master/input-wordcount
+hdfs dfs -put -f contoh.txt /user/master/input-wordcount/
+hdfs dfs -ls /user/master/input-wordcount</code></pre>
+
+  <p><code>-mkdir -p</code> membuat direktori beserta induknya bila belum ada; <code>-put -f</code> menimpa berkas dengan nama sama. Berkas di HDFS memiliki replikasi 2 sesuai konfigurasi, sehingga satu berkas 66 byte menghasilkan satu blok dengan dua salinan. Direktori input dibuat pada 17 Oktober 2026 dan masih ada pada 9 November 2026 (Bukti 09).</p>
+
+  <h2>8.3 Memeriksa replikasi dengan fsck</h2>
+  <pre><code>$ hdfs fsck /user/master/input-wordcount/contoh.txt -files -blocks -locations
+/user/master/input-wordcount/contoh.txt 66 bytes, replicated: replication=2, 1 block(s): OK
+0. BP-1962775095-192.168.77.10-1792218768665:blk_1073741825_1001 len=66 Live_repl=2
+   [DatanodeInfoWithStorage[192.168.77.11:9866,...],
+    DatanodeInfoWithStorage[192.168.77.12:9866,...]]
+
+Status: HEALTHY
+Number of data-nodes: 2
+Average block replication: 2.0
+Missing blocks: 0
+Corrupt blocks: 0</code></pre>
+
+  <p><code>Live_repl=2</code> diikuti dua alamat DataNode adalah bukti langsung bahwa replikasi benar-benar terjadi, bukan hanya nilai konfigurasi. Bila <code>dfs.replication</code> disetel 2 tetapi hanya satu DataNode hidup, keluaran akan menunjukkan <code>Live_repl=1</code> dan status under-replicated. Karena itu pemeriksaan ini lebih kuat daripada membaca XML.</p>
+
+  <h2>8.4 Menjalankan job</h2>
+  <p>Job dijalankan dari master dengan contoh bawaan Hadoop. Direktori output harus belum ada; MapReduce menolak menimpa output lama agar hasil sebelumnya tidak hilang tanpa disengaja.</p>
+
+  <pre><code>yarn jar $HADOOP_HOME/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.5.0.jar \
+  wordcount /user/master/input-wordcount \
+  /user/master/output-verifikasi-20261109</code></pre>
+
+  <p>Keluaran ringkas dari job verifikasi:</p>
+
+  <pre><code>Running job: job_1794207034395_0001
+map 100% reduce 100%
+Job job_1794207034395_0001 completed successfully
+Launched map tasks=1
+Launched reduce tasks=1
+Data-local map tasks=1</code></pre>
+
+  <p><code>Data-local map tasks=1</code> berarti map dijalankan di node yang menyimpan blok masukan, sehingga data tidak perlu dipindahkan ke node lain untuk tahap map. Pada dataset 66 byte, keuntungan data locality tidak terasa, tetapi mekanismenya terbukti aktif. Reduce tidak data-local karena harus membaca keluaran map dari node tempat map berjalan.</p>
+
+  <h2>8.5 Output dan penafsirannya</h2>
+  <table class="tight">
+    <thead><tr><th style="width:28%">Kata</th><th style="width:18%">Frekuensi</th><th>Pemeriksaan manual</th></tr></thead>
+    <tbody>
+      <tr><td><code>hadoop</code></td><td class="center">3</td><td>Muncul di ketiga baris</td></tr>
+      <tr><td><code>data</code></td><td class="center">2</td><td>Baris 1 dan 3</td></tr>
+      <tr><td><code>science</code></td><td class="center">2</td><td>Baris 1 dan 3</td></tr>
+      <tr><td><code>cluster</code></td><td class="center">1</td><td>Baris 2</td></tr>
+      <tr><td><code>virtualbox</code></td><td class="center">1</td><td>Baris 2</td></tr>
+    </tbody>
+  </table>
+
+  <pre><code>$ hdfs dfs -cat /user/master/output-wordcount/part-r-00000
+cluster     1
+data        2
+hadoop      3
+science     2
+virtualbox  1</code></pre>
+
+  <p>Output diurutkan menurut kunci, bukan menurut urutan kemunculan. Map menghasilkan pasangan <em>(kata, 1)</em>; shuffle mengelompokkan pasangan dengan kunci sama; reduce menjumlahkan nilai untuk setiap kunci. Karena itu hasil akhirnya adalah daftar frekuensi yang terurut, dan jumlah seluruh frekuensi (1+2+3+2+1 = 9) sama dengan jumlah kata pada tiga baris input.</p>
+
+  <p>Direktori output juga memuat <code>_SUCCESS</code> berukuran 0 byte. Berkas ini bukan data hasil, melainkan penanda bahwa job menyelesaikan tahap reduce dan MapReduce menulis output lengkap. Ketika membaca hasil secara otomatis, penanda ini harus diabaikan; bila <code>_SUCCESS</code> tidak ada, output patut dicurigai tidak lengkap.</p>
+
+  <h2>8.6 Job lama dan job verifikasi</h2>
+  <p>Job 17 Oktober menulis ke <code>/user/master/output-wordcount</code>; job 9 November menulis ke direktori terpisah <code>/user/master/output-verifikasi-20261109</code>. Pemisahan ini disengaja: MapReduce tidak mengizinkan output menimpa direktori yang sudah ada, dan menyimpan kedua hasil memungkinkan perbandingan langsung. Kedua berkas <code>part-r-00000</code> identik baris per baris (Bukti 09, 12).</p>
+
+  <p>ID job berbeda karena ResourceManager yang menangani job juga berbeda: <code>job_1792218785363_0001</code> dari ResourceManager 17 Oktober, <code>job_1794207034395_0001</code> dari ResourceManager 9 November. Angka di depan adalah timestamp saat ResourceManager menerima aplikasi pertama; akhiran <code>_0001</code> adalah nomor urut aplikasi pada ResourceManager tersebut. Perbedaan ID karena itu bukan tanda job lama dihapus, melainkan tanda layanan dijalankan ulang.</p>
+
+  <h2>8.7 Mengapa direktori output harus belum ada</h2>
+  <p>MapReduce memperlakukan direktori output sebagai milik satu job. Bila direktori sudah ada, job gagal sebelum map dijalankan dengan pesan <code>Output directory already exists</code>. Aturan ini mencegah dua job menulis ke berkas yang sama secara bersamaan dan mencegah hasil lama tertimpa sebagian. Untuk mengulang job, output lama harus dihapus eksplisit dengan <code>hdfs dfs -rm -r</code> atau diarahkan ke direktori baru—pilihan yang dipakai pada laporan ini.</p>
+
+  <div class="box info">
+    <h4>Bukan tolok ukur performa</h4>
+    <p>WordCount 66 byte selesai dalam 7–8 detik, hampir seluruhnya digunakan untuk startup JVM, negosiasi container, dan penjadwalan. Pada data sebesar ini, pemrosesan satu proses lokal jauh lebih cepat. Tujuan latihan adalah membuktikan alur HDFS–YARN–MapReduce dan interpretasi hasil, bukan membandingkan kecepatan.</p>
+  </div>
+</section>
+
+<!-- ============================== BAB 9 ============================== -->
+<section class="chapter" id="bab9">
+  <div class="chapter-head">
+    <div class="kicker">Bab 9</div>
+    <h1>9. Pemadaman dan Pemulihan</h1>
+    <p class="lead">Apa yang hilang saat host mati, apa yang bertahan di disk, dan bagaimana klaster dihidupkan kembali.</p>
+  </div>
+
+  <h2>9.1 Urutan pemadaman yang aman</h2>
+  <p>Pemadaman dimulai dari worker, lalu master. Worker dihentikan lebih dulu agar tidak ada DataNode yang menulis blok saat NameNode berhenti; NodeManager dihentikan sebelum DataNode agar tidak ada container tugas yang kehilangan pelacak. Di master, ResourceManager dan JobHistoryServer dihentikan sebelum NameNode.</p>
+
+  <pre><code># di setiap worker
+yarn --daemon stop nodemanager
+hdfs --daemon stop datanode
+
+# di master
+mapred --daemon stop historyserver
+yarn --daemon stop resourcemanager
+hdfs --daemon stop secondarynamenode
+hdfs --daemon stop namenode</code></pre>
+
+  <p>Pada praktiknya host dapat mati mendadak tanpa urutan ini. HDFS dirancang untuk memulihkan diri dari heartbeat yang hilang dan blok yang belum selesai ditulis; namun pemadaman teratur tetap lebih aman karena memberi kesempatan daemon menutup berkas dan menyelesaikan checkpoint.</p>
+
+  <h2>9.2 Kronologi insiden</h2>
+  <table class="tight">
+    <thead><tr><th style="width:22%">Waktu</th><th>Peristiwa</th><th style="width:28%">Dampak</th></tr></thead>
+    <tbody>
+      <tr><td>17 Okt 2026, 13:31</td><td>Image <code>hadoop-lab:3.5.0</code> selesai dibangun</td><td>Image tersimpan di disk Colima</td></tr>
+      <tr><td>17 Okt 2026, 13:34</td><td>WordCount pertama dijalankan</td><td>Output dan job history tersimpan</td></tr>
+      <tr><td>Awal Nov 2026</td><td>Host dimatikan dan lingkungan di-reset</td><td>Container berhenti; folder kerja di host hilang</td></tr>
+      <tr><td>9 Nov 2026, 13:48</td><td><code>colima start</code>; ketiga container hidup kembali</td><td>Image dan disk container utuh</td></tr>
+      <tr><td>9 Nov 2026, 13:50</td><td>Daemon master dan worker dinyalakan</td><td>NameNode, YARN, dan JobHistory aktif</td></tr>
+      <tr><td>9 Nov 2026, 13:53</td><td>WordCount verifikasi dijalankan</td><td>Job baru SUCCEEDED; output identik</td></tr>
+      <tr><td>9 Nov 2026, 13:55</td><td>Bukti dan tangkapan layar diambil ulang</td><td>16 berkas bukti, 5 gambar</td></tr>
+    </tbody>
+  </table>
+
+  <h2>9.3 Langkah pemulihan yang dijalankan</h2>
+  <pre><code>colima start
+docker ps -a
+
+docker exec -u master master bash -lc \
+  'hdfs --daemon start namenode; \
+   hdfs --daemon start secondarynamenode; \
+   yarn --daemon start resourcemanager; \
+   mapred --daemon start historyserver'
+
+docker exec -u master datanode1 bash -lc \
+  'hdfs --daemon start datanode; yarn --daemon start nodemanager'
+docker exec -u master datanode2 bash -lc \
+  'hdfs --daemon start datanode; yarn --daemon start nodemanager'</code></pre>
+
+  <p>Setelah start, dilakukan pemeriksaan berurutan: <code>jps</code> di ketiga node, <code>hdfs dfsadmin -safemode get</code>, <code>hdfs dfsadmin -report</code>, <code>yarn node -list -all</code>, <code>hdfs fsck</code>, lalu pembacaan output WordCount lama. JobHistory lama dibuka melalui HTTP dan mengembalikan status 200 dengan state SUCCEEDED. Semua langkah itu tercatat pada Bukti 16.</p>
+
+  <h2>9.4 Apa yang bertahan dan apa yang tidak</h2>
+  <table class="tight">
+    <thead><tr><th style="width:32%">Artefak</th><th style="width:18%">Bertahan?</th><th>Penjelasan</th></tr></thead>
+    <tbody>
+      <tr><td>Image dan container</td><td>Ya</td><td>Tersimpan di disk Colima; container hidup kembali setelah <code>colima start</code></td></tr>
+      <tr><td>Metadata NameNode</td><td>Ya</td><td><code>fsimage</code>, <code>edits</code>, dan <code>VERSION</code> berada di <code>/var/lib/hadoop/hdfs/namenode</code></td></tr>
+      <tr><td>Blok HDFS</td><td>Ya</td><td>Tersimpan di direktori DataNode pada disk container</td></tr>
+      <tr><td>Output WordCount</td><td>Ya</td><td>Berkas <code>part-r-00000</code> dan <code>_SUCCESS</code> masih dapat dibaca</td></tr>
+      <tr><td>Job history lama</td><td>Ya</td><td>Tersimpan di direktori JobHistoryServer; dapat dibuka kembali</td></tr>
+      <tr><td>Proses daemon</td><td>Tidak</td><td>Proses berhenti saat host/container berhenti; harus dinyalakan ulang</td></tr>
+      <tr><td>Penghitung aplikasi ResourceManager</td><td>Tidak</td><td>ResourceManager baru memulai penghitung dari nol; ini sebabnya Apps Completed sempat 0</td></tr>
+      <tr><td>Folder kerja di host</td><td>Tidak</td><td>Hilang saat reset; laporan direkonstruksi dari klaster dan bukti yang diambil ulang</td></tr>
+    </tbody>
+  </table>
+
+  <p>Perbedaan antara “data” dan “keadaan proses” adalah inti pemulihan ini. Data HDFS bertahan karena ditulis ke disk; proses tidak bertahan karena hidup di memori. Penghitung aplikasi YARN juga keadaan proses, bukan data: setelah ResourceManager baru, penghitung kembali nol, tetapi riwayat job tetap ada karena disimpan oleh JobHistoryServer. Memahami perbedaan ini mencegah kesimpulan keliru bahwa “data hilang” hanya karena dashboard menampilkan angka nol.</p>
+
+  <h2>9.5 Pelajaran operasional</h2>
+  <ul>
+    <li><strong>Jangan format ulang untuk memulihkan.</strong> Metadata lama masih valid; format justru menghapus namespace.</li>
+    <li><strong>Bedakan storage dan compute.</strong> Container boleh berhenti, tetapi volume/disk yang menyimpan metadata dan blok harus dipertahankan.</li>
+    <li><strong>Catat cluster ID dan block pool ID.</strong> Keduanya membuktikan bahwa klaster yang hidup sekarang adalah klaster yang sama, bukan hasil format baru.</li>
+    <li><strong>Simpan bukti di luar folder kerja.</strong> Laporan dan tangkapan layar sebaiknya disalin ke folder mata kuliah atau penyimpanan lain, tidak hanya di folder lab yang dapat hilang.</li>
+  </ul>
+
+  <h2>9.6 Daftar periksa setelah restart</h2>
+  <p>Pemulihan tidak berhenti pada “container hidup”. Tabel berikut mencatat pemeriksaan yang dijalankan berurutan pada 9 November 2026 beserta hasilnya. Semua baris lolos; tidak ada pemeriksaan yang dilewati.</p>
+
+  <table class="tight">
+    <thead><tr><th style="width:26%">Pemeriksaan</th><th>Hasil pada 9 November 2026</th><th style="width:14%">Bukti</th></tr></thead>
+    <tbody>
+      <tr><td>Container</td><td><code>master</code>, <code>datanode1</code>, <code>datanode2</code> berstatus Up</td><td>05</td></tr>
+      <tr><td>Safe mode</td><td>OFF; NameNode menerima block report dari kedua worker</td><td>16</td></tr>
+      <tr><td>DataNode</td><td>2 hidup; 0 blok hilang; 0 blok under-replicated</td><td>07</td></tr>
+      <tr><td>Identitas metadata</td><td><code>clusterID=CID-hadoop-lab-2026</code>; block pool ID sama seperti 17 Oktober</td><td>16</td></tr>
+      <tr><td>NodeManager</td><td>2 node RUNNING, 0 container berjalan</td><td>08</td></tr>
+      <tr><td>Aplikasi YARN</td><td>1 aplikasi FINISHED/SUCCEEDED (job verifikasi)</td><td>12</td></tr>
+      <tr><td>Replikasi blok input</td><td>HEALTHY; <code>Live_repl=2</code> pada <code>.11</code> dan <code>.12</code></td><td>10</td></tr>
+      <tr><td>JobHistory lama</td><td>HTTP 200; state SUCCEEDED</td><td>13</td></tr>
+    </tbody>
+  </table>
+
+  <h2>9.7 Yang tidak diuji</h2>
+  <p>Pemulihan ini membuktikan klaster bertahan melewati restart host, tetapi tidak menguji kegagalan disk, kehilangan volume, failover NameNode, atau pemulihan dari backup metadata. Ketiga skenario itu menuntut konfigurasi tambahan—HA, volume cadangan, dan salinan <code>fsimage</code> di host lain—yang belum ada pada klaster ini. Karena itu kata “pulih” pada bab ini berarti layanan dan data tersedia kembali setelah restart, bukan klaster tahan bencana.</p>
+
+  <div class="box warn">
+    <h4>Batas pemulihan ini</h4>
+    <p>Keberhasilan pemulihan tidak berarti klaster tahan bencana. Bila disk Colima rusak atau volume dihapus, metadata dan blok ikut hilang. Tidak ada backup otomatis pada konfigurasi ini. Pemulihan yang berhasil hanya membuktikan bahwa data bertahan melewati restart, bukan bahwa data aman terhadap kehilangan disk.</p>
+  </div>
+</section>
+
+<!-- ============================== BAB 10 ============================== -->
+<section class="chapter" id="bab10">
+  <div class="chapter-head">
+    <div class="kicker">Bab 10</div>
+    <h1>10. Pembahasan</h1>
+    <p class="lead">Trade-off yang tampak dari angka, konfigurasi, dan pilihan lingkungan.</p>
+  </div>
+
+  <h2>10.1 Mengapa replikasi 2, bukan 3</h2>
+  <p>Faktor replikasi menyatakan berapa salinan setiap blok yang ingin disimpan HDFS. Dengan dua DataNode sehat, permintaan tiga salinan tidak dapat dipenuhi: NameNode akan menempatkan dua salinan dan terus melaporkan blok under-replicated sampai node ketiga tersedia. Nilai 2 adalah nilai yang dapat dipenuhi seluruhnya, sehingga status <code>Under replicated blocks: 0</code> memiliki arti: klaster sehat sesuai kapasitasnya, bukan sekadar “tidak ada error”.</p>
+  <p>Konsekuensinya, kehilangan satu worker menurunkan jumlah salinan hidup menjadi satu. Data masih dapat dibaca, tetapi tidak ada lagi redundansi; bila worker kedua juga berhenti, blok tidak tersedia. Replikasi 3 baru masuk akal bila ada tiga DataNode atau lebih, dan tetap bukan pengganti backup karena semua salinan berada di satu host.</p>
+
+  <h2>10.2 Container versus tiga VM</h2>
+  <p>Secara logis, container dan VM sama-sama memberi tiga node dengan nama dan alamat berbeda. Secara operasional, ada empat perbedaan yang perlu jujur disebut. Pertama, container berbagi kernel host, sehingga isolasi tidak sekuat VM. Kedua, tidak ada OS tamu lengkap; perintah dijalankan melalui <code>docker exec</code>. Ketiga, bukti “tiga VM aktif” tidak tersedia dan diganti dengan <code>docker ps</code> serta <code>jps</code>. Keempat, kegagalan host mematikan ketiga node sekaligus, sama seperti tiga VM pada satu host.</p>
+  <p>Untuk tujuan pembelajaran, perbedaan itu tidak mengubah konsep yang diuji: HDFS tetap menyebarkan blok, YARN tetap menjadwalkan container, dan MapReduce tetap berjalan terdistribusi. Yang berubah adalah lapisan virtualisasi dan cara mengumpulkan bukti. Laporan ini menuliskan perubahan itu di halaman depan, bukan menyamarkannya sebagai tiga VM.</p>
+
+  <h2>10.3 NameNode dan ResourceManager pada satu node</h2>
+  <p>Master menjalankan empat daemon, tetapi NameNode dan ResourceManager tetap merupakan komponen yang berbeda. NameNode mengelola namespace HDFS dan tidak mengetahui container YARN; ResourceManager mengelola sumber daya komputasi dan tidak menyimpan metadata berkas. Menempatkan keduanya di satu node menghemat sumber daya, tetapi membuat master menjadi titik tunggal kegagalan untuk dua lapisan sekaligus. Pada klaster produksi, keduanya biasanya dipisah dan masing-masing dibuat HA.</p>
+
+  <h2>10.4 Overhead pada data kecil</h2>
+  <p>WordCount 66 byte membutuhkan 7–8 detik. Waktu itu bukan waktu menjumlahkan sembilan kata, melainkan waktu memulai JVM ApplicationMaster, meminta container ke ResourceManager, menyalin berkas job, menjalankan map dan reduce, lalu menulis hasil. Pada data kecil, jalur lokal atau satu proses Python jauh lebih efisien. Nilai latihan ini bukan efisiensi, melainkan pemahaman bahwa Hadoop menukar overhead tetap dengan kemampuan memproses data yang jauh lebih besar secara paralel.</p>
+
+  <h2>10.5 Keamanan dan kesiapan produksi</h2>
+  <p>Klaster ini berjalan dengan autentikasi sederhana (<code>auth:SIMPLE</code>), tanpa Kerberos dan tanpa TLS. Siapa pun yang dapat menjangkau port RPC dapat mengaku sebagai pengguna mana pun. Dashboard dipublikasikan ke <code>127.0.0.1</code> untuk mengurangi eksposur, tetapi itu bukan kontrol keamanan yang cukup untuk jaringan bersama. Untuk produksi diperlukan Kerberos, TLS, kontrol akses berbasis aturan, audit log, HA, dan backup metadata. Semua itu di luar ruang lingkup laporan ini dan disebut sebagai batas.</p>
+
+  <h2>10.6 Refleksi: jika satu worker berhenti</h2>
+  <p>Bagian ini menjawab butir J pada lembar bukti. Skenario yang dibayangkan: <code>datanode2</code> dimatikan saat klaster berjalan. DataNode pada node itu berhenti mengirim heartbeat; setelah batas waktu, NameNode menandainya mati. Blok yang sebelumnya memiliki dua salinan kini hanya memiliki satu salinan hidup. HDFS masih dapat membaca data dari <code>datanode1</code>, tetapi setiap blok berstatus under-replicated sampai <code>datanode2</code> kembali atau salinan baru dibuat di node lain. Penulisan baru tetap dapat berjalan, tetapi HDFS tidak dapat memenuhi target replikasi 2 sampai ada node kedua yang hidup.</p>
+  <p>Di sisi YARN, NodeManager yang berhenti menghilangkan 2 GiB memori dan 2 vCore dari kapasitas. Total kapasitas turun dari 4 GiB/4 vCore menjadi 2 GiB/2 vCore. Job baru dengan kebutuhan ApplicationMaster 512 MB, map 512 MB, dan reduce 512 MB masih dapat dijadwalkan, tetapi lebih lambat karena tidak ada paralelisme antar-worker; bila container yang sedang berjalan berada di node yang mati, YARN akan menandainya gagal dan mencoba ulang di node yang tersisa selama sumber daya cukup. Job yang sudah selesai tidak terpengaruh, dan riwayatnya tetap dapat dibaca dari JobHistoryServer.</p>
+  <p>Kesimpulannya, satu worker mati tidak langsung menghilangkan data, tetapi menghilangkan redundansi dan separuh kapasitas komputasi. Ini alasan mengapa pemantauan heartbeat, kapasitas, dan status under-replicated penting, dan mengapa replikasi 2 pada dua node tidak boleh dipresentasikan sebagai jaminan ketersediaan.</p>
+
+  <h2>10.7 Jika klaster memakai tiga VM</h2>
+  <p>Dengan tiga VM, replikasi 3 dapat dipenuhi, bukti VirtualBox tersedia, dan setiap node memiliki kernel sendiri. Namun konsumsi memori meningkat; pada host 8 GiB, tiga VM Ubuntu dengan Java dan Hadoop berisiko kehabisan memori. Pilihan container adalah kompromi yang memungkinkan praktikum berjalan pada perangkat yang ada. Pembaca yang akan mereproduksi laporan ini dapat memakai tiga VM bila sumber daya mencukupi; konfigurasi XML dan urutan layanan tetap sama, hanya cara masuk ke node dan bukti virtualisasinya yang berbeda.</p>
+</section>
+
+<!-- ============================== BAB 11 ============================== -->
+<section class="chapter" id="bab11">
+  <div class="chapter-head">
+    <div class="kicker">Bab 11</div>
+    <h1>11. Kesimpulan</h1>
+    <p class="lead">Jawaban atas tujuan praktikum, disertai batas yang harus dibaca.</p>
+  </div>
+
+  <ol>
+    <li><strong>Image klaster berhasil dibangun.</strong> Ubuntu 24.04, OpenJDK 17.0.20.1, dan Hadoop 3.5.0 dipaketkan menjadi <code>hadoop-lab:3.5.0</code> (3,69 GB), dengan verifikasi SHA-512 sebelum ekstraksi dan uji <code>hadoop version</code> pada akhir build.</li>
+    <li><strong>Jaringan tiga node berfungsi.</strong> Master dan dua worker memperoleh hostname serta alamat statis dalam subnet <code>192.168.77.0/24</code>; <code>ping</code> dan <code>getent hosts</code> berhasil dari master ke kedua worker.</li>
+    <li><strong>Konfigurasi konsisten.</strong> Empat berkas XML dan daftar worker dipasang ke ketiga node; replikasi 2 dipilih karena hanya ada dua DataNode, dan memori YARN dihitung agar ApplicationMaster, map, dan reduce dapat dijadwalkan.</li>
+    <li><strong>Seluruh daemon berjalan.</strong> Empat daemon di master dan dua di setiap worker—total delapan—terlihat pada <code>jps</code>. NameNode, ResourceManager, dan JobHistoryServer dapat diakses melalui port 9870, 8088, dan 19888.</li>
+    <li><strong>HDFS dan YARN terverifikasi.</strong> Dua DataNode in service, dua NodeManager RUNNING, safe mode OFF, nol blok hilang, dan nol blok under-replicated. <code>fsck</code> menunjukkan <code>Live_repl=2</code> pada blok input.</li>
+    <li><strong>WordCount berhasil end-to-end.</strong> Job 17 Oktober dan job verifikasi 9 November sama-sama SUCCEEDED, masing-masing dengan 1 map dan 1 reduce; output berisi <code>hadoop 3</code>, <code>data 2</code>, <code>science 2</code>, <code>cluster 1</code>, dan <code>virtualbox 1</code>.</li>
+    <li><strong>Pemulihan setelah restart terbukti.</strong> Metadata NameNode, blok HDFS, output, dan job history bertahan; proses daemon dan penghitung aplikasi ResourceManager tidak bertahan dan harus dimulai ulang. Klaster yang hidup pada 9 November memakai Cluster ID dan Block Pool ID yang sama dari 17 Oktober.</li>
+  </ol>
+
+  <div class="box warn">
+    <h4>Batas yang menyertai kesimpulan</h4>
+    <p>Klaster ini berjalan pada satu host dengan container, bukan tiga VM atau tiga mesin fisik. Dua replika tidak melindungi dari kegagalan host, dan tidak ada Kerberos, TLS, HA, atau backup otomatis. Kesimpulan di atas berlaku untuk pembuktian konsep dan keterampilan operasional, bukan untuk klaim kesiapan produksi.</p>
+  </div>
+
+  <h3>Saran pengembangan</h3>
+  <ul>
+    <li>Tambahkan DataNode ketiga agar replikasi 3 dapat dipenuhi dan diuji.</li>
+    <li>Pisahkan NameNode dan ResourceManager ke node berbeda, lalu latih skenario failover.</li>
+    <li>Tambahkan monitoring heartbeat, kapasitas, dan jumlah blok under-replicated.</li>
+    <li>Jadwalkan backup metadata NameNode dan uji pemulihan dari backup, bukan hanya dari restart.</li>
+    <li>Aktifkan Kerberos dan TLS pada lingkungan terisolasi untuk memahami dampaknya terhadap konfigurasi.</li>
+  </ul>
+
+  <div class="signature">
+    <div class="block">
+      <div>Yogyakarta, 9 November 2026</div>
+      <div class="space"></div>
+      <div class="name">Yonan Fadhilah Malik R<br><span style="font-weight:400;font-size:9pt">NIM L200240265</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== REFERENSI ============================== -->
+<section class="chapter" id="ref">
+  <div class="chapter-head">
+    <div class="kicker">Referensi</div>
+    <h1>Daftar Referensi</h1>
+  </div>
+
+  <p class="small">[R1] Apache Software Foundation. <em>Hadoop 3.5.0 — HDFS Architecture.</em> https://hadoop.apache.org/docs/r3.5.0/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html</p>
+  <p class="small">[R2] Apache Software Foundation. <em>Hadoop 3.5.0 — YARN Architecture.</em> https://hadoop.apache.org/docs/r3.5.0/hadoop-yarn/hadoop-yarn-site/YARN.html</p>
+  <p class="small">[R3] Apache Software Foundation. <em>Hadoop 3.5.0 — MapReduce Tutorial.</em> https://hadoop.apache.org/docs/r3.5.0/hadoop-mapreduce-client/hadoop-mapreduce-client-core/MapReduceTutorial.html</p>
+  <p class="small">[R4] Apache Software Foundation. <em>Hadoop 3.5.0 — Cluster Setup.</em> https://hadoop.apache.org/docs/r3.5.0/hadoop-project-dist/hadoop-common/ClusterSetup.html</p>
+  <p class="small">[R5] Panduan Praktikum. <em>Panduan Installasi Hadoop 3.5.0.</em> Berkas lokal <code>Panduan_Installasi_Hadoop_3.5.0.pdf</code>, 55 halaman.</p>
+  <p class="small">[R6] Docker Inc. <em>Docker Networking Overview.</em> https://docs.docker.com/network/</p>
+  <p class="small">[R7] Abiosoft. <em>Colima — Container runtimes on macOS.</em> https://github.com/abiosoft/colima</p>
+  <p class="small">[R8] OpenJDK. <em>OpenJDK 17 Documentation.</em> https://openjdk.org/projects/jdk/17/</p>
+
+  <div class="box info" style="margin-top:8mm">
+    <h4>Catatan penggunaan referensi</h4>
+    <p>Referensi [R1]–[R4] dipakai untuk makna arsitektur dan parameter konfigurasi; [R5] dipakai untuk struktur lembar bukti dan urutan praktikum; [R6]–[R8] dipakai untuk lingkungan container dan Java. Angka dan keluaran perintah pada laporan berasal dari klaster yang dijalankan, bukan dari referensi.</p>
+  </div>
+</section>
+
+<!-- ============================== LAMPIRAN A ============================== -->
+<section class="chapter appendix" id="lampA">
+  <div class="chapter-head">
+    <div class="kicker">Lampiran A</div>
+    <h1>Lampiran A — Konfigurasi Lengkap</h1>
+    <p class="lead">Berkas yang benar-benar dipakai klaster, disalin dari container master.</p>
+  </div>
+
+  <p>Seluruh berkas di bawah ini diambil dari <code>/opt/hadoop/etc/hadoop/</code> pada container <code>master</code> (Bukti 14). Isinya sama dengan yang dipasang ke kedua worker melalui image. Dockerfile direkonstruksi dari riwayat layer image; perintah dan urutannya sesuai dengan layer yang tercatat, termasuk <code>ARG HADOOP_SHA512</code> dan uji <code>hadoop version</code> di akhir build.</p>
+
+  <h2>A.1 core-site.xml</h2>
+  <pre><code>&lt;?xml version="1.0"?&gt;
+&lt;configuration&gt;
+  &lt;property&gt;
+    &lt;name&gt;fs.defaultFS&lt;/name&gt;
+    &lt;value&gt;hdfs://master:9000&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;hadoop.tmp.dir&lt;/name&gt;
+    &lt;value&gt;/var/lib/hadoop/tmp&lt;/value&gt;
+  &lt;/property&gt;
+&lt;/configuration&gt;</code></pre>
+
+  <h2>A.2 hdfs-site.xml</h2>
+  <pre><code>&lt;?xml version="1.0"?&gt;
+&lt;configuration&gt;
+  &lt;property&gt;
+    &lt;name&gt;dfs.replication&lt;/name&gt;
+    &lt;value&gt;2&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;dfs.namenode.name.dir&lt;/name&gt;
+    &lt;value&gt;file:///var/lib/hadoop/hdfs/namenode&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;dfs.datanode.data.dir&lt;/name&gt;
+    &lt;value&gt;file:///var/lib/hadoop/hdfs/datanode&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;dfs.namenode.http-address&lt;/name&gt;
+    &lt;value&gt;master:9870&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;dfs.namenode.http-bind-host&lt;/name&gt;
+    &lt;value&gt;0.0.0.0&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;dfs.namenode.secondary.http-address&lt;/name&gt;
+    &lt;value&gt;master:9868&lt;/value&gt;
+  &lt;/property&gt;
+&lt;/configuration&gt;</code></pre>
+
+  <h2>A.3 mapred-site.xml</h2>
+  <pre><code>&lt;?xml version="1.0"?&gt;
+&lt;configuration&gt;
+  &lt;property&gt;
+    &lt;name&gt;mapreduce.framework.name&lt;/name&gt;
+    &lt;value&gt;yarn&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;mapreduce.application.classpath&lt;/name&gt;
+    &lt;value&gt;$HADOOP_HOME/share/hadoop/mapreduce/*:$HADOOP_HOME/share/hadoop/mapreduce/lib/*&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;mapreduce.map.memory.mb&lt;/name&gt;
+    &lt;value&gt;512&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;mapreduce.reduce.memory.mb&lt;/name&gt;
+    &lt;value&gt;512&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;mapreduce.map.java.opts&lt;/name&gt;
+    &lt;value&gt;-Xmx384m&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;mapreduce.reduce.java.opts&lt;/name&gt;
+    &lt;value&gt;-Xmx384m&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;yarn.app.mapreduce.am.resource.mb&lt;/name&gt;
+    &lt;value&gt;512&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;yarn.app.mapreduce.am.command-opts&lt;/name&gt;
+    &lt;value&gt;-Xmx384m&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;mapreduce.jobhistory.address&lt;/name&gt;
+    &lt;value&gt;master:10020&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;mapreduce.jobhistory.webapp.address&lt;/name&gt;
+    &lt;value&gt;master:19888&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;mapreduce.jobhistory.bind-host&lt;/name&gt;
+    &lt;value&gt;0.0.0.0&lt;/value&gt;
+  &lt;/property&gt;
+&lt;/configuration&gt;</code></pre>
+
+  <h2>A.4 yarn-site.xml</h2>
+  <pre><code>&lt;?xml version="1.0"?&gt;
+&lt;configuration&gt;
+  &lt;property&gt;
+    &lt;name&gt;yarn.resourcemanager.hostname&lt;/name&gt;
+    &lt;value&gt;master&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;yarn.resourcemanager.webapp.address&lt;/name&gt;
+    &lt;value&gt;master:8088&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;yarn.resourcemanager.bind-host&lt;/name&gt;
+    &lt;value&gt;0.0.0.0&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;yarn.nodemanager.aux-services&lt;/name&gt;
+    &lt;value&gt;mapreduce_shuffle&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;yarn.nodemanager.env-whitelist&lt;/name&gt;
+    &lt;value&gt;JAVA_HOME,HADOOP_COMMON_HOME,HADOOP_HDFS_HOME,HADOOP_CONF_DIR,CLASSPATH_PREPEND_DISTCACHE,HADOOP_YARN_HOME,HADOOP_HOME,PATH,LANG,TZ,HADOOP_MAPRED_HOME&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;yarn.nodemanager.resource.memory-mb&lt;/name&gt;
+    &lt;value&gt;2048&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;yarn.nodemanager.resource.cpu-vcores&lt;/name&gt;
+    &lt;value&gt;2&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;yarn.scheduler.minimum-allocation-mb&lt;/name&gt;
+    &lt;value&gt;256&lt;/value&gt;
+  &lt;/property&gt;
+  &lt;property&gt;
+    &lt;name&gt;yarn.scheduler.maximum-allocation-mb&lt;/name&gt;
+    &lt;value&gt;2048&lt;/value&gt;
+  &lt;/property&gt;
+&lt;/configuration&gt;</code></pre>
+
+  <h2>A.5 workers</h2>
+  <pre><code>datanode1
+datanode2</code></pre>
+
+  <h2>A.6 Dockerfile</h2>
+  <pre><code>FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+    &amp;&amp; apt-get install -y --no-install-recommends \
+       openjdk-17-jdk-headless \
+       curl wget rsync nano less \
+       procps iproute2 iputils-ping net-tools ca-certificates \
+    &amp;&amp; rm -rf /var/lib/apt/lists/*
+
+RUN useradd -m -s /bin/bash master \
+    &amp;&amp; echo 'master:master' | chpasswd
+
+RUN mkdir -p /var/lib/hadoop/tmp \
+             /var/lib/hadoop/hdfs/namenode \
+             /var/lib/hadoop/hdfs/datanode \
+             /var/lib/hadoop/pids \
+             /var/log/hadoop \
+    &amp;&amp; chown -R master:master /var/lib/hadoop /var/log/hadoop
+
+ARG HADOOP_SHA512=04ab94496cc00c8b7a28d03f6308eff8d2a4e7f37a9da5e8e086e4d6fc990e7a94d661908f6a6136039536efb362614b8aecdef185b5fb8ed588f0b152c7aa16
+
+COPY dist/hadoop-3.5.0.tar.gz /tmp/hadoop-3.5.0.tar.gz
+RUN echo "$HADOOP_SHA512  /tmp/hadoop-3.5.0.tar.gz" | sha512sum -c - \
+    &amp;&amp; tar -xzf /tmp/hadoop-3.5.0.tar.gz -C /opt \
+    &amp;&amp; ln -sfnT /opt/hadoop-3.5.0 /opt/hadoop \
+    &amp;&amp; rm -f /tmp/hadoop-3.5.0.tar.gz
+
+COPY configs/core-site.xml configs/hdfs-site.xml configs/mapred-site.xml configs/yarn-site.xml configs/workers /opt/hadoop/etc/hadoop/
+COPY configs/bashrc-hadoop-block.txt /opt/lab/bashrc-hadoop-block.txt
+
+RUN JAVA_HOME_DETECTED="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")" \
+    &amp;&amp; sed "s|@JAVA_HOME@|$JAVA_HOME_DETECTED|" /opt/lab/bashrc-hadoop-block.txt &gt;&gt; /home/master/.bashrc \
+    &amp;&amp; sed "s|@JAVA_HOME@|$JAVA_HOME_DETECTED|" /opt/lab/bashrc-hadoop-block.txt &gt;&gt; /home/master/.profile \
+    &amp;&amp; printf 'export JAVA_HOME=%s\n' "$JAVA_HOME_DETECTED" &gt;&gt; /opt/hadoop/etc/hadoop/hadoop-env.sh \
+    &amp;&amp; chown master:master /home/master/.bashrc /home/master/.profile \
+    &amp;&amp; su - master -c "hadoop version"
+
+USER master
+WORKDIR /home/master
+CMD ["sleep", "infinity"]</code></pre>
+
+  <div class="box info">
+    <h4>Catatan rekonstruksi</h4>
+    <p>Dockerfile di atas disusun dari riwayat layer image <code>hadoop-lab:3.5.0</code> (nama paket, urutan perintah, ARG checksum, dan perintah uji). Perintah pembuatan container dan jaringan di Lampiran B adalah bentuk yang setara dengan konfigurasi yang berjalan, bukan riwayat shell yang tersimpan; hal ini dinyatakan agar pembaca tidak menganggapnya sebagai transkrip perintah asli.</p>
+  </div>
+</section>
+
+<!-- ============================== LAMPIRAN B ============================== -->
+<section class="chapter appendix" id="lampB">
+  <div class="chapter-head">
+    <div class="kicker">Lampiran B</div>
+    <h1>Lampiran B — Daftar Bukti dan Perintah</h1>
+    <p class="lead">Enam belas berkas bukti, isinya, dan perintah yang dipakai untuk mengambilnya.</p>
+  </div>
+
+  <h2>B.1 Berkas bukti</h2>
+  <table class="tight">
+    <thead><tr><th style="width:12%">Berkas</th><th style="width:38%">Isi</th><th>Dipakai pada</th></tr></thead>
+    <tbody>
+      <tr><td>01</td><td>Lingkungan host: macOS, CPU/RAM, Colima, Docker</td><td>Bab 2.4</td></tr>
+      <tr><td>02</td><td>Image, versi Java/Hadoop, build date</td><td>Bab 3.5, Bab 7.7</td></tr>
+      <tr><td>03</td><td>SHA-512 dan riwayat layer build</td><td>Bab 3.2</td></tr>
+      <tr><td>04</td><td>Jaringan, hosts, ping, getent</td><td>Bab 4</td></tr>
+      <tr><td>05</td><td>Status container dan pemetaan port</td><td>Bab 4.3, Bab 7.7</td></tr>
+      <tr><td>06</td><td><code>jps</code> di tiga node</td><td>Bab 6.4</td></tr>
+      <tr><td>07</td><td><code>dfsadmin -report</code> dan safe mode</td><td>Bab 7.2</td></tr>
+      <tr><td>08</td><td><code>yarn node -list</code> dan aplikasi</td><td>Bab 7.5</td></tr>
+      <tr><td>09</td><td>Isi HDFS: input, output lama, output verifikasi</td><td>Bab 8</td></tr>
+      <tr><td>10</td><td><code>fsck</code> dan lokasi replika</td><td>Bab 8.3</td></tr>
+      <tr><td>11</td><td>WordCount 17 Oktober 2026</td><td>Bab 8.6</td></tr>
+      <tr><td>12</td><td>WordCount verifikasi 9 November 2026</td><td>Bab 8.6</td></tr>
+      <tr><td>13</td><td>JobHistory lama dan baru</td><td>Bab 7.6</td></tr>
+      <tr><td>14</td><td>Empat XML dan <code>workers</code></td><td>Lampiran A</td></tr>
+      <tr><td>15</td><td>Lokasi instalasi dan filesystem</td><td>Bab 3.3</td></tr>
+      <tr><td>16</td><td>Verifikasi ulang lengkap 9 November 2026</td><td>Bab 9</td></tr>
+    </tbody>
+  </table>
+
+  <h2>B.2 Perintah pembangunan dan operasi</h2>
+  <table class="tight">
+    <thead><tr><th style="width:34%">Tujuan</th><th>Perintah</th></tr></thead>
+    <tbody>
+      <tr><td>Membuat jaringan</td><td><code>docker network create --driver bridge --subnet 192.168.77.0/24 hadoop-net</code></td></tr>
+      <tr><td>Membangun image</td><td><code>docker build -t hadoop-lab:3.5.0 .</code></td></tr>
+      <tr><td>Menjalankan master</td><td><code>docker run -d --name master --hostname master --network hadoop-net --ip 192.168.77.10 -p 127.0.0.1:9870:9870 -p 127.0.0.1:8088:8088 -p 127.0.0.1:19888:19888 hadoop-lab:3.5.0 sleep infinity</code></td></tr>
+      <tr><td>Menjalankan worker</td><td><code>docker run -d --name datanode1 --hostname datanode1 --network hadoop-net --ip 192.168.77.11 -p 127.0.0.1:9864:9864 -p 127.0.0.1:8042:8042 hadoop-lab:3.5.0 sleep infinity</code> (datanode2: <code>.12</code>, host port 9865/8043)</td></tr>
+      <tr><td>Masuk ke node</td><td><code>docker exec -u master -it master bash</code></td></tr>
+      <tr><td>Format NameNode</td><td><code>hdfs namenode -format -clusterId CID-hadoop-lab-2026</code> (sekali)</td></tr>
+      <tr><td>Start master</td><td><code>hdfs --daemon start namenode; hdfs --daemon start secondarynamenode; yarn --daemon start resourcemanager; mapred --daemon start historyserver</code></td></tr>
+      <tr><td>Start worker</td><td><code>hdfs --daemon start datanode; yarn --daemon start nodemanager</code></td></tr>
+      <tr><td>Stop worker</td><td><code>yarn --daemon stop nodemanager; hdfs --daemon stop datanode</code></td></tr>
+      <tr><td>Stop master</td><td><code>mapred --daemon stop historyserver; yarn --daemon stop resourcemanager; hdfs --daemon stop secondarynamenode; hdfs --daemon stop namenode</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>B.3 Perintah verifikasi</h2>
+  <table class="tight">
+    <thead><tr><th style="width:30%">Pemeriksaan</th><th>Perintah</th></tr></thead>
+    <tbody>
+      <tr><td>Proses Java</td><td><code>jps</code></td></tr>
+      <tr><td>Safe mode</td><td><code>hdfs dfsadmin -safemode get</code></td></tr>
+      <tr><td>Laporan HDFS</td><td><code>hdfs dfsadmin -report</code></td></tr>
+      <tr><td>Node YARN</td><td><code>yarn node -list -all</code></td></tr>
+      <tr><td>Aplikasi YARN</td><td><code>yarn application -list -appStates ALL</code></td></tr>
+      <tr><td>Replikasi blok</td><td><code>hdfs fsck /user/master/input-wordcount/contoh.txt -files -blocks -locations</code></td></tr>
+      <tr><td>Isi HDFS</td><td><code>hdfs dfs -ls -R /user/master</code>; <code>hdfs dfs -cat …/part-r-00000</code></td></tr>
+      <tr><td>WordCount</td><td><code>yarn jar $HADOOP_HOME/share/hadoop/mapreduce/hadoop-mapreduce-examples-3.5.0.jar wordcount &lt;input&gt; &lt;output&gt;</code></td></tr>
+      <tr><td>JobHistory</td><td><code>curl -s http://127.0.0.1:19888/jobhistory/job/&lt;job_id&gt;</code></td></tr>
+      <tr><td>Versi</td><td><code>java -version</code>; <code>hadoop version</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="box">
+    <h4>Cara membuktikan laporan tidak direkayasa</h4>
+    <p>Buka dashboard pada port 9870, 8088, dan 19888; cocokkan Cluster ID, jumlah node, dan job ID dengan yang tertulis. Jalankan <code>hdfs fsck</code> dan bandingkan <code>Live_repl</code>. Buka folder <code>evidence/</code> dan cocokkan keluaran mentah dengan kutipan di laporan. Perbedaan angka karena waktu pengambilan akan terlihat sebagai perubahan wajar (misalnya jumlah blok setelah job baru), bukan sebagai ketidakcocokan mendasar.</p>
+  </div>
+</section>
+
+<!-- ============================== LAMPIRAN C ============================== -->
+<section class="chapter appendix" id="lampC">
+  <div class="chapter-head">
+    <div class="kicker">Lampiran C</div>
+    <h1>Lampiran C — Cuplikan Keluaran</h1>
+    <p class="lead">Kutipan langsung dari berkas bukti, dipangkas pada bagian yang relevan.</p>
+  </div>
+
+  <h2>C.1 Proses Java di tiga node</h2>
+  <pre><code>===== master =====
+176 NameNode
+465 JobHistoryServer
+289 SecondaryNameNode
+365 ResourceManager
+
+===== datanode1 =====
+64 DataNode
+170 NodeManager
+
+===== datanode2 =====
+64 DataNode
+171 NodeManager</code></pre>
+
+  <h2>C.2 Laporan HDFS</h2>
+  <pre><code>Safe mode is OFF
+Configured Capacity: 52479598592 (48.88 GB)
+DFS Used: 1491526 (1.42 MB)
+DFS Remaining: 37861933056 (35.26 GB)
+Under replicated blocks: 0
+Missing blocks: 0
+Live datanodes (2):
+  datanode1  192.168.77.11  Num of Blocks: 7
+  datanode2  192.168.77.12  Num of Blocks: 7</code></pre>
+
+  <h2>C.3 fsck dan lokasi replika</h2>
+  <pre><code>FSCK started by master (auth:SIMPLE) from /192.168.77.10
+for path /user/master/input-wordcount/contoh.txt
+
+/user/master/input-wordcount/contoh.txt 66 bytes,
+replicated: replication=2, 1 block(s): OK
+0. BP-1962775095-192.168.77.10-1792218768665:
+   blk_1073741825_1001 len=66 Live_repl=2
+   [DatanodeInfoWithStorage[192.168.77.11:9866,...],
+    DatanodeInfoWithStorage[192.168.77.12:9866,...]]
+
+Status: HEALTHY
+Number of data-nodes: 2
+Average block replication: 2.0
+Missing blocks: 0
+Corrupt blocks: 0</code></pre>
+
+  <h2>C.4 NodeManager dan aplikasi YARN</h2>
+  <pre><code>$ yarn node -list -all
+Total Nodes: 2
+ datanode1:44695   RUNNING   datanode1:8042   0
+ datanode2:38711   RUNNING   datanode2:8042   0
+
+$ yarn application -list -appStates ALL
+application_1794207034395_0001  word count  MAPREDUCE
+  master  root.default  FINISHED  SUCCEEDED  100%</code></pre>
+
+  <h2>C.5 Data di HDFS</h2>
+  <pre><code>$ hdfs dfs -ls -R /user/master
+drwxr-xr-x  - master supergroup  0 2026-10-17 06:34 /user/master/input-wordcount
+-rw-r--r--  2 master supergroup 66 2026-10-17 06:34 .../contoh.txt
+drwxr-xr-x  - master supergroup  0 2026-10-17 06:34 /user/master/output-wordcount
+drwxr-xr-x  - master supergroup  0 2026-11-09 06:53 /user/master/output-verifikasi-20261109
+-rw-r--r--  2 master supergroup 49 2026-11-09 06:53 .../part-r-00000
+
+$ hdfs dfs -cat /user/master/output-wordcount/part-r-00000
+cluster     1
+data        2
+hadoop      3
+science     2
+virtualbox  1</code></pre>
+
+  <h2>C.6 JobHistory</h2>
+  <pre><code>job_1792218785363_0001  HTTP 200  State SUCCEEDED
+  Submitted Sat Oct 17 06:34:20 GMT 2026
+  Finished  Sat Oct 17 06:34:30 GMT 2026
+  Elapsed   7 sec
+  Map 1/1  Reduce 1/1
+  ApplicationMaster: datanode2:8042
+
+job_1794207034395_0001  HTTP 200  State SUCCEEDED
+  Submitted Mon Nov 09 06:53:19 GMT 2026
+  Finished  Mon Nov 09 06:53:31 GMT 2026
+  Elapsed   8 sec
+  Map 1/1  Reduce 1/1
+  ApplicationMaster: datanode1:8042</code></pre>
+
+  <h2>C.7 Versi perangkat lunak</h2>
+  <pre><code>openjdk version "17.0.20.1" 2026-08-18
+OpenJDK Runtime Environment (build 17.0.20.1+1-1-24.04-Ubuntu)
+
+Hadoop 3.5.0
+Source code repository https://github.com/apache/hadoop.git
+  -r dbcc7cd797100e6b32cd84f85b53a5193a5f9af0
+Compiled by cnauroth on 2026-03-24T16:56Z
+This command was run using
+  /opt/hadoop-3.5.0/share/hadoop/common/hadoop-common-3.5.0.jar</code></pre>
+
+  <div class="divider"></div>
+  <p class="small muted">Akhir laporan. Berkas bukti mentah, konfigurasi, tangkapan layar, dan versi PDF laporan ini disimpan dalam satu folder agar dapat diperiksa ulang. Ringkasan berkas ada pada <code>README.md</code> di folder <code>dokumentasi/</code>.</p>
+</section>
+
+</body>
+</html>
+
+</body>
+</html>

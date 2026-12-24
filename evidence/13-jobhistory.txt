@@ -1,0 +1,10 @@
+BUKTI 13 — JOB HISTORY (LAMA DAN BARU)
+Diambil: 09 November 2026 13:55:02 WIB
+
+===== job_1792218785363_0001 =====
+HTTP: 200
+Job Name: word count User Name: master Queue: root.default State: SUCCEEDED Uberized: false Submitted: Sat Oct 17 06:34:20 GMT 2026 Started: Sat Oct 17 06:34:23 GMT 2026 Finished: Sat Oct 17 06:34:30 GMT 2026 Elapsed: 7sec Diagnostics: Average Map Time 1sec Average Shuffle Time 0sec Average Merge Time 0sec Average Reduce Time 0sec ApplicationMaster Attempt Number Start Time Node Logs 1 Sat Oct 17 06:34:21 GMT 2026 datanode2:8042 logs Task Type Total Complete Map 1 1 Reduce 1 1 Attempt Type Failed Killed Successful 
+
+===== job_1794207034395_0001 =====
+HTTP: 200
+Job Name: word count User Name: master Queue: root.default State: SUCCEEDED Uberized: false Submitted: Mon Nov 09 06:53:19 GMT 2026 Started: Mon Nov 09 06:53:22 GMT 2026 Finished: Mon Nov 09 06:53:31 GMT 2026 Elapsed: 8sec Diagnostics: Average Map Time 1sec Average Shuffle Time 1sec Average Merge Time 0sec Average Reduce Time 0sec ApplicationMaster Attempt Number Start Time Node Logs 1 Mon Nov 09 06:53:21 GMT 2026 datanode1:8042 logs Task Type Total Complete Map 1 1 Reduce 1 1 Attempt Type Failed Killed Successful 

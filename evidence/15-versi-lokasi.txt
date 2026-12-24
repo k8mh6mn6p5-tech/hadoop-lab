@@ -1,0 +1,14 @@
+BUKTI 15 — VERSI DAN LOKASI DI DALAM CONTAINER
+Diambil: 09 November 2026 13:55:24 WIB
+
+$ readlink -f /opt/hadoop
+/opt/hadoop-3.5.0
+
+$ ls -ld /opt/hadoop /var/lib/hadoop/hdfs/namenode /var/lib/hadoop/hdfs/datanode
+lrwxrwxrwx 1 root   root     17 Oct 17 06:30 /opt/hadoop -> /opt/hadoop-3.5.0
+drwxr-xr-x 2 master master 4096 Oct 17 06:30 /var/lib/hadoop/hdfs/datanode
+drwxr-xr-x 1 master master 4096 Oct 17 06:36 /var/lib/hadoop/hdfs/namenode
+
+$ df -h /var/lib/hadoop
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          25G  5.6G   18G  24% /
